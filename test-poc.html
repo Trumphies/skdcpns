@@ -93,7 +93,7 @@ aside button.navb.on{background:var(--grey)}
 @media(max-width:900px){
 .hero,.feat{grid-template-columns:1fr}
 nav.main{display:none}#hamburger{display:inline-flex}
-.hrow{gap:10px}.logo{font-size:18px}
+.hrow{gap:10px}.logo{font-size:18px}.iconbtn{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .stats{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:repeat(2,1fr)}
 .pricing{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}.pricing .hl{margin-top:24px}
 .fcols{grid-template-columns:repeat(2,1fr)}
@@ -137,7 +137,7 @@ dialog>button{color:var(--ink)}
 <header><div class="wrap hrow">
 <a class="logo" href="#" onclick="return false"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 9.5v14.2c0 10-6.8 17.3-17 21.3C13.8 41 7 33.7 7 23.7V9.5Z" fill="#EA580C"/><path d="M17 24.5 22 29.5 32 18" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>SKD<span class="asn">CPNS</span></span></a>
 <nav class="main" id="topnav"><a href="#fitur">Fitur</a><a href="#tryout">Tryout</a><a href="#formasi">Formasi dan gaji</a><a href="#skb">SKB</a><a href="#harga">Harga</a></nav>
-<div class="hact"><button class="iconbtn" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu">☰</button><a class="masuk" href="#" onclick="openAuth();return false">Masuk</a><button class="btn sm" onclick="openAuth()"><span class="full">Daftar gratis</span><span class="short">Daftar</span></button></div>
+<div class="hact"><button class="iconbtn" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><a class="masuk" href="#" onclick="openAuth();return false">Masuk</a><button class="btn sm" onclick="openAuth()"><span class="full">Daftar gratis</span><span class="short">Daftar</span></button></div>
 </div></header>
 <nav id="mmenu" aria-label="Menu"><a href="#fitur" onclick="closeMenu()">Fitur</a><a href="#tryout" onclick="closeMenu()">Tryout</a><a href="#formasi" onclick="closeMenu()">Formasi dan gaji</a><a href="#skb" onclick="closeMenu()">SKB</a><a href="#harga" onclick="closeMenu()">Harga</a><a href="#" onclick="closeMenu();openAuth();return false">Masuk</a></nav>
 
