@@ -70,7 +70,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}dialog input{width:100%;height:48px;b
 .shell{display:flex;min-height:100vh}
 aside{width:264px;flex:none;background:var(--bg);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 aside.mini{width:64px}aside.mini .lbl,aside.mini .hide{display:none}aside.mini .navb{justify-content:center;white-space:nowrap}
-aside button.navb{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;color:var(--ink);font-weight:600}
+aside button.navb,aside a.navb{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;color:var(--ink);font-weight:600;text-decoration:none}
 aside button.navb.on{background:var(--grey)}
 .scontent{flex:1;padding:26px;max-width:1140px;margin:0 auto;width:100%}
 .searchpill{border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--mut);font-size:14px;margin:10px 0}
@@ -104,7 +104,7 @@ nav.main{display:none}#hamburger{display:inline-flex}
 .shell{flex-direction:column}
 aside{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;overflow:visible}
 aside .searchpill,aside .note,aside .eyebrow{display:none}
-aside button.navb{width:auto;flex:0 0 auto;padding:9px 12px}
+aside button.navb,aside a.navb{width:auto;flex:0 0 auto;padding:9px 12px}
 aside .btn{width:auto;margin-left:auto}
 .onlymobile{display:flex!important}
 .scontent{padding:20px 16px}
@@ -149,10 +149,10 @@ dialog>button{color:var(--ink)}
 <div id="homeView">
 <header><div class="wrap hrow">
 <a class="logo" href="#" onclick="return false"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 9.5v14.2c0 10-6.8 17.3-17 21.3C13.8 41 7 33.7 7 23.7V9.5Z" fill="#EA580C"/><path d="M17 24.5 22 29.5 32 18" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>SKD<span class="asn">CPNS</span></span></a>
-<nav class="main" id="topnav"><a href="#fitur">Fitur</a><a href="#tryout">Tryout</a><a href="#formasi">Formasi dan gaji</a><a href="#skb">SKB</a><a href="#harga">Harga</a><a href="#" onclick="openDashboard();return false">Dashboard</a></nav>
+<nav class="main" id="topnav"><a href="#fitur">Fitur</a><a href="#tryout">Tryout</a><a href="#formasi">Formasi dan gaji</a><a href="#skb">SKB</a><a href="#harga">Harga</a><a href="dashboard.html">Dashboard</a></nav>
 <div class="hact"><button class="iconbtn" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><a class="masuk" href="#" onclick="openAuth();return false">Masuk</a><button class="btn sm" onclick="openAuth()"><span class="full">Daftar gratis</span><span class="short">Daftar</span></button></div>
 </div></header>
-<nav id="mmenu" aria-label="Menu"><a href="#fitur" onclick="closeMenu()">Fitur</a><a href="#tryout" onclick="closeMenu()">Tryout</a><a href="#formasi" onclick="closeMenu()">Formasi dan gaji</a><a href="#skb" onclick="closeMenu()">SKB</a><a href="#harga" onclick="closeMenu()">Harga</a><a href="#" onclick="closeMenu();openAuth();return false">Masuk</a><a href="#" onclick="closeMenu();openDashboard();return false">Dashboard</a></nav>
+<nav id="mmenu" aria-label="Menu"><a href="#fitur" onclick="closeMenu()">Fitur</a><a href="#tryout" onclick="closeMenu()">Tryout</a><a href="#formasi" onclick="closeMenu()">Formasi dan gaji</a><a href="#skb" onclick="closeMenu()">SKB</a><a href="#harga" onclick="closeMenu()">Harga</a><a href="#" onclick="closeMenu();openAuth();return false">Masuk</a><a href="dashboard.html">Dashboard</a></nav>
 
 <main class="wrap">
 <section class="hero" id="hero">
@@ -235,7 +235,7 @@ dialog>button{color:var(--ink)}
 <div class="card grey"><h3>Premium 30 hari</h3><p>Untuk latihan padat menjelang hari ujian.</p><p class="price">Rp25.000</p><p class="note">untuk 30 hari &middot; bayar sekali lewat QRIS</p><ul class="check"><li>Semua paket tryout Batch 1 dan seterusnya</li><li>Latihan tanpa batas, ulang soal yang salah</li><li>Soal SKB Batch 1</li></ul><button class="btn sec" style="width:100%;justify-content:center" disabled>Pembayaran belum disambung</button></div>
 <div class="card hl"><span class="pop">Paling populer</span><h3>Premium 12 bulan</h3><p>Satu kali bayar untuk SKD, SKB, sampai hasil akhir.</p><p class="price">Rp79.000</p><p class="note">Setara Rp6.584 per bulan &middot; hemat dibanding paket 30 hari</p><ul class="check"><li>Semua isi Premium 30 hari</li><li>Masa aktif mencakup SKD Februari dan SKB April 2027</li><li>Garansi 7 hari uang kembali untuk pembelian pertama</li></ul><button class="btn" style="width:100%;justify-content:center" disabled>Pembayaran belum disambung</button></div>
 </div>
-<p style="margin-top:16px"><button class="btn" onclick="openDashboard()">Dashboard</button> <span class="note">Sudah membeli Premium? Masukkan kode aktivasi untuk membuka Dashboard Premium.</span></p>
+<p style="margin-top:16px"><a class="btn" href="dashboard.html">Dashboard</a> <span class="note">Sudah membeli Premium? Masukkan kode aktivasi untuk membuka Dashboard Premium.</span></p>
 <p class="note">Harga dari halaman premium saat audit 9 Desember 2026 (30 hari Rp25.000, 90 hari Rp59.000, 12 bulan Rp79.000, seumur hidup Rp299.000). Angka ini berbeda dengan angka di cuplikan beranda lama. Tuan tentukan harga final sebelum pembayaran diaktifkan. Perhitungan setara per bulan di atas: 79.000 / 12 = 6.583, dibulatkan ke atas.</p></section>
 
 <section><h2>Pertanyaan yang sering ditanyakan</h2><div id="faq"></div></section>
@@ -270,7 +270,7 @@ dialog>button{color:var(--ink)}
 <button class="navb" onclick="showInner('kartu')">▧ <span class="lbl">Kartu hafalan</span></button></button>
 <button class="navb" onclick="showInner('skb')">▣ <span class="lbl">SKB</span></button>
 <button class="navb" onclick="showInner('peringkat')">🏆 <span class="lbl">Papan Peringkat</span></button>
-<button class="navb" onclick="openDashboard()">◉ <span class="lbl">Dashboard</span></button>
+<a class="navb" href="dashboard.html">◉ <span class="lbl">Dashboard</span></a>
 <button class="navb" onclick="toggleSidebar()">⇔ <span class="lbl">Ciutkan menu</span></button>
 <p class="note lbl">Masuk untuk menyimpan progres, catatan, dan penanda.</p>
 <button class="btn sm" onclick="openAuth()">Masuk / Daftar</button>
