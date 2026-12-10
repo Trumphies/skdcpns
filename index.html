@@ -130,16 +130,29 @@ dialog>button{color:var(--ink)}
 [data-theme="dark"] #sampleBox .card .note{color:#6B7280}
 [data-theme="dark"] .qgrid button.done{color:#1E3A8A}
 [data-theme="dark"] dialog a{color:var(--blue)}
+.modeseg{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.modeseg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.modeseg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.catmode{background:#0F172A!important;color:#fff}
+.catmode .note{color:#CBD5E1}
+.catmode h3{color:#fff}
+.catmode .opt{background:#1E293B;color:#fff;border-color:#334155}
+.catmode .opt .let{background:#334155;color:#fff;border-color:#334155}
+.catmode .opt.sel{border-color:#F59E0B;background:#451A03}
+.catmode .qgrid button{background:#1E293B;color:#fff;border-color:#334155}
+.catmode .qgrid button.done{background:#F59E0B;color:#111;border-color:#F59E0B}
+.catnum{font-size:34px;font-weight:800;line-height:1;margin:6px 0}
+.fgrade .btn{margin-right:6px}
 </style></head>
 <body data-theme="light">
 <div id="progress"></div>
 <div id="homeView">
 <header><div class="wrap hrow">
 <a class="logo" href="#" onclick="return false"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 9.5v14.2c0 10-6.8 17.3-17 21.3C13.8 41 7 33.7 7 23.7V9.5Z" fill="#EA580C"/><path d="M17 24.5 22 29.5 32 18" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>SKD<span class="asn">CPNS</span></span></a>
-<nav class="main" id="topnav"><a href="#fitur">Fitur</a><a href="#tryout">Tryout</a><a href="#formasi">Formasi dan gaji</a><a href="#skb">SKB</a><a href="#harga">Harga</a></nav>
+<nav class="main" id="topnav"><a href="#fitur">Fitur</a><a href="#tryout">Tryout</a><a href="#formasi">Formasi dan gaji</a><a href="#skb">SKB</a><a href="#harga">Harga</a><a href="#" onclick="openDashboard();return false">Dashboard</a></nav>
 <div class="hact"><button class="iconbtn" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><a class="masuk" href="#" onclick="openAuth();return false">Masuk</a><button class="btn sm" onclick="openAuth()"><span class="full">Daftar gratis</span><span class="short">Daftar</span></button></div>
 </div></header>
-<nav id="mmenu" aria-label="Menu"><a href="#fitur" onclick="closeMenu()">Fitur</a><a href="#tryout" onclick="closeMenu()">Tryout</a><a href="#formasi" onclick="closeMenu()">Formasi dan gaji</a><a href="#skb" onclick="closeMenu()">SKB</a><a href="#harga" onclick="closeMenu()">Harga</a><a href="#" onclick="closeMenu();openAuth();return false">Masuk</a></nav>
+<nav id="mmenu" aria-label="Menu"><a href="#fitur" onclick="closeMenu()">Fitur</a><a href="#tryout" onclick="closeMenu()">Tryout</a><a href="#formasi" onclick="closeMenu()">Formasi dan gaji</a><a href="#skb" onclick="closeMenu()">SKB</a><a href="#harga" onclick="closeMenu()">Harga</a><a href="#" onclick="closeMenu();openAuth();return false">Masuk</a><a href="#" onclick="closeMenu();openDashboard();return false">Dashboard</a></nav>
 
 <main class="wrap">
 <section class="hero" id="hero">
@@ -184,7 +197,9 @@ dialog>button{color:var(--ink)}
 
 <section id="tryout"><p class="eyebrow">TRYOUT SKD</p><h2>110 soal, dinilai per subtes.</h2>
 <p>Mode CAT meniru alur layar ujian: nomor soal, tanda ragu-ragu, dan waktu yang terus berjalan. Di POC ini, Paket 01 memakai bank soal baru Batch 1.</p>
-<p><button class="btn" onclick="startTryout()">Mulai Paket SKD 01 (110 soal, 100 menit)</button> <button class="btn sec" onclick="goTryoutDemo()">Demo 9 soal</button></p>
+<p>Pilih mode, lalu mulai. Mode Ujian dan Mode CAT memakai 110 soal dan 100 menit; Mode Belajar tanpa timer dan langsung membahas tiap jawaban.</p>
+<div class="modeseg" id="modeSeg"><button class="on" data-mode="ujian" onclick="selectTryMode('ujian',this)">Mode Ujian</button><button data-mode="cat" onclick="selectTryMode('cat',this)">Mode CAT</button><button data-mode="belajar" onclick="selectTryMode('belajar',this)">Mode Belajar</button></div>
+<p><button class="btn" onclick="startTryoutMode()">Mulai Paket SKD 01 (110 soal)</button> <button class="btn sec" onclick="goTryoutDemo()">Demo 9 soal</button> <button class="btn sec" onclick="showInner('peringkat')">Papan Peringkat</button></p>
 <div class="darkpanel" style="margin-top:20px"><h3 style="color:#fff">Nilai ambang batas 2026 &middot; Satu subtes kurang, kamu gugur.</h3>
 <p>TWK <b style="color:#fff" id="mTwkV">0 / 150</b> &middot; ambang 65</p><div class="meter"><i id="mTwk" style="width:0%"></i></div>
 <p>TIU <b style="color:#fff" id="mTiuV">0 / 175</b> &middot; ambang 80</p><div class="meter"><i id="mTiu" class="warn" style="width:0%"></i></div>
@@ -220,6 +235,7 @@ dialog>button{color:var(--ink)}
 <div class="card grey"><h3>Premium 30 hari</h3><p>Untuk latihan padat menjelang hari ujian.</p><p class="price">Rp25.000</p><p class="note">untuk 30 hari &middot; bayar sekali lewat QRIS</p><ul class="check"><li>Semua paket tryout Batch 1 dan seterusnya</li><li>Latihan tanpa batas, ulang soal yang salah</li><li>Soal SKB Batch 1</li></ul><button class="btn sec" style="width:100%;justify-content:center" disabled>Pembayaran belum disambung</button></div>
 <div class="card hl"><span class="pop">Paling populer</span><h3>Premium 12 bulan</h3><p>Satu kali bayar untuk SKD, SKB, sampai hasil akhir.</p><p class="price">Rp79.000</p><p class="note">Setara Rp6.584 per bulan &middot; hemat dibanding paket 30 hari</p><ul class="check"><li>Semua isi Premium 30 hari</li><li>Masa aktif mencakup SKD Februari dan SKB April 2027</li><li>Garansi 7 hari uang kembali untuk pembelian pertama</li></ul><button class="btn" style="width:100%;justify-content:center" disabled>Pembayaran belum disambung</button></div>
 </div>
+<p style="margin-top:16px"><button class="btn" onclick="openDashboard()">Dashboard</button> <span class="note">Sudah membeli Premium? Masukkan kode aktivasi untuk membuka Dashboard Premium.</span></p>
 <p class="note">Harga dari halaman premium saat audit 9 Desember 2026 (30 hari Rp25.000, 90 hari Rp59.000, 12 bulan Rp79.000, seumur hidup Rp299.000). Angka ini berbeda dengan angka di cuplikan beranda lama. Tuan tentukan harga final sebelum pembayaran diaktifkan. Perhitungan setara per bulan di atas: 79.000 / 12 = 6.583, dibulatkan ke atas.</p></section>
 
 <section><h2>Pertanyaan yang sering ditanyakan</h2><div id="faq"></div></section>
@@ -253,6 +269,8 @@ dialog>button{color:var(--ink)}
 <button class="navb" onclick="showInner('latihan')">✎ <span class="lbl">Latihan</span>
 <button class="navb" onclick="showInner('kartu')">▧ <span class="lbl">Kartu hafalan</span></button></button>
 <button class="navb" onclick="showInner('skb')">▣ <span class="lbl">SKB</span></button>
+<button class="navb" onclick="showInner('peringkat')">🏆 <span class="lbl">Papan Peringkat</span></button>
+<button class="navb" onclick="openDashboard()">◉ <span class="lbl">Dashboard</span></button>
 <button class="navb" onclick="toggleSidebar()">⇔ <span class="lbl">Ciutkan menu</span></button>
 <p class="note lbl">Masuk untuk menyimpan progres, catatan, dan penanda.</p>
 <button class="btn sm" onclick="openAuth()">Masuk / Daftar</button>
@@ -268,6 +286,16 @@ dialog>button{color:var(--ink)}
 <p class="note">Mencari di soal Batch 1, jabatan SKB, dan bagian halaman. Ketik minimal 2 huruf.</p>
 <input id="searchInput" type="text" placeholder="Contoh: nasionalisme, deret angka, perawat" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)" oninput="doSearch(this.value)">
 <div id="searchOut" style="margin-top:14px"></div>
+</dialog>
+<dialog id="premDlg">
+<button style="float:right;background:none;border:0;font-size:20px;cursor:pointer" onclick="document.getElementById('premDlg').close()">✕</button>
+<h3>Aktivasi Premium</h3>
+<p class="note">Masukkan kode aktivasi yang diberikan setelah pembelian Premium. Aktivasi di POC ini hanya tersimpan di perangkat ini dan bukan verifikasi pembelian sungguhan; penegakan sesungguhnya butuh backend.</p>
+<label style="font-weight:600">Kode aktivasi</label>
+<input id="premCode" type="text" placeholder="Kode aktivasi" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)">
+<p id="premErr" class="note" style="color:var(--red)"></p>
+<p><button class="btn" style="width:100%;justify-content:center" onclick="submitPremiumCode()">Aktifkan Premium</button></p>
+<p class="note">Belum punya kode? Kode aktivasi diberikan oleh pemilik SKDCPNS setelah pembelian Premium.</p>
 </dialog>
 <dialog id="authDlg">
 <button style="float:right;background:none;border:0;font-size:20px;cursor:pointer" onclick="document.getElementById('authDlg').close()">✕</button>
@@ -309,8 +337,8 @@ $('#mBadge').className=ok?'badgeok':'badgefail';
 $('#mNote').textContent='Total '+tot+', tapi TIU '+(ok?'sudah':'kurang '+(80-tiuV))+'. '+(ok?'TWK dan TKP pada contoh ini masih 0, jadi contoh ini belum lulus penuh.':'Gugur karena TIU di bawah 80, walau totalnya tinggi.')}
 $('#tiuSlider').oninput=e=>{tiuV=+e.target.value;updDark()};updDark();
 /* features */
-const featPanels=['<h3>Materi setara buku ajar</h3><p>Panel demo: daftar 5 modul dan 45 bab akan tampil di sini setelah isi bab ditulis ulang. Di POC ini panelnya hanya penanda struktur.</p>','<h3>Latihan 99 subtopik</h3><p>Panel demo: set latihan per subtopik dari Batch 1 akan tampil di sini.</p>','<h3>Pembahasan yang bisa dicek</h3><p>Panel demo: contoh pembahasan dari Paket 01 akan tampil di sini, dengan langkah dan alasan tiap opsi.</p>','<h3>Kartu hafalan</h3><p>Kartu soal dari Batch 1: klik kartu untuk melihat kunci dan pembahasannya.</p><p><button class="btn sec" onclick="showInner(\'kartu\')">Buka kartu hafalan</button></p>','<h3>AiSN — tanya dari pembahasan</h3><p class="note">Bukan AI generatif: jawaban dicari dari pembahasan soal Batch 1 (110 SKD + 80 SKB).</p><p><input id="aisnQ" type="text" placeholder="Contoh: kenapa TWK penting?" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)"></p><p><button class="btn" onclick="aisnAsk()">Tanya AiSN</button></p><div id="aisnOut"></div>'];
-function setFeat(i){document.querySelectorAll('#featList button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#featPanel').innerHTML=featPanels[i]}
+const featPanels=['<h3>Materi setara buku ajar</h3><p>Panel demo: daftar 5 modul dan 45 bab akan tampil di sini setelah isi bab ditulis ulang. Di POC ini panelnya hanya penanda struktur.</p>','<h3>Latihan 99 subtopik</h3><p>Panel demo: set latihan per subtopik dari Batch 1 akan tampil di sini.</p>','<h3>Pembahasan yang bisa dicek</h3><p>Panel demo: contoh pembahasan dari Paket 01 akan tampil di sini, dengan langkah dan alasan tiap opsi.</p>','<h3>Kartu hafalan</h3><p>Kartu soal dari Batch 1: klik kartu untuk melihat kunci dan pembahasannya.</p><p><button class="btn sec" onclick="showInner(\'kartu\')">Buka kartu hafalan</button></p>','<h3 id="aisnTitle">AiSN — tanya dari pembahasan</h3><p class="note">Bukan AI generatif: jawaban dicari dari pembahasan soal Batch 1 (110 SKD + 80 SKB).</p><p><input id="aisnQ" type="text" placeholder="Contoh: kenapa TWK penting?" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)"></p><p><button class="btn" onclick="aisnAsk()">Tanya AiSN</button></p><p class="note" id="aisnQuota">Sisa hari ini: 3 pertanyaan.</p><p class="note" id="aisnScopeNote" style="display:none"></p><div id="aisnOut"></div>'];
+function setFeat(i){document.querySelectorAll('#featList button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#featPanel').innerHTML=featPanels[i];if(typeof updateAisnQuota==='function')updateAisnQuota()}
 document.querySelectorAll('#featList button').forEach(b=>b.onclick=()=>setFeat(+b.dataset.f));setFeat(0);
 /* sample widget: 1 per subtest from bank */
 const sampleQs=[SKD.find(q=>q.subtes==='TWK'),SKD.find(q=>q.subtes==='TIU'&&q.subtopik==='Deret Angka'),SKD.find(q=>q.subtes==='TKP')];
@@ -334,7 +362,7 @@ $('#faq').innerHTML=faqs.map(f=>'<div class="faqrow"><button>'+f[0]+' <span clas
 document.querySelectorAll('.faqrow button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
 /* inner pages */
 function showHome(){$('#inner').style.display='none';$('#homeView').style.display='block';window.scrollTo(0,0)}
-function showInner(page){if(['materi','latihan','belajar','peluang','kartu'].indexOf(page)>=0){renderInnerPage(page);return}$('#homeView').style.display='none';$('#inner').style.display='block';window.scrollTo(0,0);
+function showInner(page){if(['materi','latihan','belajar','peluang','kartu','peringkat','dashboard'].indexOf(page)>=0){renderInnerPage(page);return}$('#homeView').style.display='none';$('#inner').style.display='block';window.scrollTo(0,0);
 if(page==='kisi'){$('#innerContent').innerHTML='<h1 class=\"innerh1\">Kisi-kisi SKD CPNS 2026</h1><p>110 soal, 100 menit. TWK 30, TIU 35, TKP 45. Ambang kebutuhan umum: TWK 65, TIU 80, TKP 166.</p><div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px"><div class="card"><h3>TWK</h3><p>5 materi &middot; maks 150</p></div><div class="card"><h3>TIU</h3><p>10 materi &middot; maks 175</p></div><div class="card"><h3>TKP</h3><p>6 aspek &middot; maks 225</p></div></div><div class="card"><h3>Slider ambang (demo, 3 slider)</h3><p class="note">Di situs live halaman ini punya 3 slider dan pemilih jenis kebutuhan. Di POC ini slidernya memakai aturan kebutuhan umum saja.</p><label>TWK</label><input type="range" min="0" max="150" step="5" value="65" oninput="this.nextElementSibling.textContent=this.value"><span>65</span><label>TIU</label><input type="range" min="0" max="175" step="5" value="80" oninput="this.nextElementSibling.textContent=this.value"><span>80</span><label>TKP</label><input type="range" min="0" max="225" step="1" value="166" oninput="this.nextElementSibling.textContent=this.value"><span>166</span></div><div class="card"><h3>Isi kisi-kisi</h3><p><b>TWK (5):</b> Nasionalisme, Integritas, Bela Negara, Empat Konsensus Kebangsaan, Bahasa Indonesia.</p><p><b>TIU (10):</b> Silogisme, Penalaran Induktif, Analitis, Berhitung, Deret Angka, Perbandingan Kuantitatif, Soal Cerita, Serial, Analogika Figural, Ketidaksamaan Gambar.</p><p><b>TKP (6):</b> Pelayanan Publik, Jejaring Kerja, Sosial Budaya, Teknologi Informasi dan Komunikasi, Profesionalisme, Anti Radikalisme.</p><p class="note">Tipe soal yang tidak lagi disebut di kisi-kisi 2026 tidak dipakai di Paket 01.</p></div><p><button class="btn sec" onclick="showHome()">Kembali ke beranda</button></p>'}
 else if(page==='premium'){$('#innerContent').innerHTML='<h1 class=\"innerh1\">Premium</h1><p>Pemilih paket, tabel perbandingan fitur, pembayaran, garansi, dan referral ada di halaman ini di situs live. Di POC ini hanya rangkuman harga audit yang ditampilkan.</p><div class="card"><p><b>30 hari Rp25.000 &middot; 90 hari Rp59.000 &middot; 12 bulan Rp79.000 &middot; Seumur hidup Rp299.000</b></p><p class="note">Harga dari audit /premium 9 Desember 2026. Berbeda dengan angka beranda lama. Tuan tentukan final.</p><button class="btn" disabled>Pembayaran belum disambung</button></div><p><button class="btn sec" onclick="showHome()">Kembali ke beranda</button></p>'}
 else if(page==='skb'){$('#innerContent').innerHTML='<h1 class=\"innerh1\">SKB &middot; Batch 1</h1><p>8 jabatan, masing-masing 10 soal baru dengan pembahasan prinsip umum. Pilih jabatan untuk melihat contoh soalnya di bawah.</p><div id="skbList"></div><div id="skbQ"></div><p><button class="btn sec" onclick="showHome()">Kembali ke beranda</button></p>';
@@ -344,22 +372,22 @@ else if(page==='gaji'){$('#innerContent').innerHTML='<h1 class=\"innerh1\">Kalku
 }
 function showSkbJob(job){const qs=SKB.filter(q=>q.jabatan===job);$('#skbQ').innerHTML='<h3>'+job+' &middot; '+qs.length+' soal</h3>'+qs.slice(0,3).map(q=>'<div class="card"><p><b>'+q.soal+'</b></p><p class="note">Kunci: '+q.kunci+' &middot; '+q.pembahasan+'</p></div>').join('')+'<p class="note">Menampilkan 3 dari 10 soal jabatan ini. Sisanya ada di file bank JSON.</p>'}
 /* tryout */
-let T={idx:0,ans:Array(SKD.length).fill(null),flag:new Set(),done:false,left:6000,mode:'full',list:null,topic:''};
-function goTryoutDemo(){T.list=null;T.mode='demo';T.ans=Array(9).fill(null);T.idx=0;T.done=false;T.left=600;renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'})}
-function startTryout(){T.list=null;T.mode='full';T.ans=Array(SKD.length).fill(null);T.idx=0;T.done=false;T.left=6000;renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'})}
+let T={idx:0,ans:Array(SKD.length).fill(null),flag:new Set(),done:false,left:6000,mode:'full',list:null,topic:'',cat:false,belajar:false,revealed:new Set(),counted:new Set()};
+function goTryoutDemo(){T.list=null;T.mode='demo';T.cat=false;T.belajar=false;T.revealed=new Set();T.counted=new Set();T.ans=Array(9).fill(null);T.idx=0;T.done=false;T.left=600;renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'})}
+function startTryout(){T.list=null;T.mode='full';T.cat=false;T.belajar=false;T.revealed=new Set();T.counted=new Set();T.ans=Array(SKD.length).fill(null);T.idx=0;T.done=false;T.left=6000;renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'})}
 function tQs(){if(T.list)return T.list;return T.mode==='demo'?SKD.slice(0,9):SKD}
 function renderTryout(){const qs=tQs(),q=qs[T.idx];const m=String(Math.floor(T.left/60)).padStart(2,'0'),s=String(T.left%60).padStart(2,'0');
-let h='<div class="card"><p><b>'+(T.list?('Latihan · '+T.topic+' · '+qs.length+' soal'):(T.mode==='demo'?'Tryout demo 9 soal':'Paket SKD 01 &middot; 110 soal'))+'</b> &nbsp; Sisa waktu: <b id="tTimer">'+m+':'+s+'</b> &nbsp; <button class="btn sec sm" onclick="T.flag.has(T.idx)?T.flag.delete(T.idx):T.flag.add(T.idx);renderTryout()">Tandai ragu-ragu</button> <button class="btn sec sm" onclick="if(T.idx>0){T.idx--;renderTryout()}">Sebelumnya</button> <button class="btn sec sm" onclick="if(T.idx<qs.length-1){T.idx++;renderTryout()}">Berikutnya</button> <button class="btn sm" onclick="finishTryout()">Selesai dan nilai</button></p>';
+let h='<div class="card'+(T.cat?' catmode':'')+'"><p><b>'+(T.list?('Latihan · '+T.topic+' · '+qs.length+' soal'):(T.mode==='demo'?'Tryout demo 9 soal':'Paket SKD 01 &middot; 110 soal'))+(T.cat?' · Mode CAT':(T.belajar?' · Mode Belajar':''))+'</b> &nbsp; '+(T.belajar?'Tanpa timer (Mode Belajar)':'Sisa waktu: <b id="tTimer">'+m+':'+s+'</b>')+' &nbsp; <button class="btn sec sm" onclick="T.flag.has(T.idx)?T.flag.delete(T.idx):T.flag.add(T.idx);renderTryout()">Tandai ragu-ragu</button> <button class="btn sec sm" onclick="if(T.idx>0){T.idx--;renderTryout()}">Sebelumnya</button> <button class="btn sec sm" onclick="if(T.idx<qs.length-1){T.idx++;renderTryout()}">Berikutnya</button> <button class="btn sm" onclick="finishTryout()">Selesai dan nilai</button></p>';
 h+='<div class="qgrid">'+qs.map((_,i)=>'<button class="'+(T.ans[i]!==null?'done ':'')+(T.flag.has(i)?'flag':'')+'" onclick="T.idx='+i+';renderTryout()">'+(i+1)+'</button>').join('')+'</div>';
-h+='<p class="note">'+q.subtes+' &middot; '+(q.subtopik||q.aspek)+' &middot; Soal '+(T.idx+1)+' dari '+qs.length+'</p><h3>'+q.soal+'</h3>';
-Object.entries(q.opsi).forEach(([k,v])=>{let cls='opt'+(T.ans[T.idx]===k?' sel':'');if(T.done){if(q.subtes==='TKP'){const best=Object.entries(q.skor).sort((a,b)=>b[1]-a[1])[0][0];if(k===best)cls+=' correct'}else if(k===q.kunci)cls+=' correct';if(T.ans[T.idx]===k&&!(q.subtes==='TKP'?q.skor[k]===5:k===q.kunci))cls+=' wrong'}h+='<button class="'+cls+'" onclick="if(!T.done){T.ans[T.idx]=\''+k+'\';renderTryout()}"><span class="let">'+k+'</span><span>'+v+(T.done&&q.subtes==='TKP'?' ('+q.skor[k]+' poin)':'')+'</span></button>'});
-if(T.done)h+='<div class="feedback"><p>'+q.pembahasan+'</p></div>';
+h+=(T.cat?'<div class="catnum">Soal '+(T.idx+1)+'</div>':'')+'<p class="note">'+q.subtes+' &middot; '+(q.subtopik||q.aspek)+' &middot; Soal '+(T.idx+1)+' dari '+qs.length+'</p><h3>'+q.soal+'</h3>';
+Object.entries(q.opsi).forEach(([k,v])=>{let cls='opt'+(T.ans[T.idx]===k?' sel':'');if(T.done||(T.belajar&&T.revealed&&T.revealed.has(T.idx))){if(q.subtes==='TKP'){const best=Object.entries(q.skor).sort((a,b)=>b[1]-a[1])[0][0];if(k===best)cls+=' correct'}else if(k===q.kunci)cls+=' correct';if(T.ans[T.idx]===k&&!(q.subtes==='TKP'?q.skor[k]===5:k===q.kunci))cls+=' wrong'}h+='<button class="'+cls+'" onclick="answerTryout(\''+k+'\')"><span class="let">'+k+'</span><span>'+v+(T.done&&q.subtes==='TKP'?' ('+q.skor[k]+' poin)':'')+'</span></button>'});
+if(T.done)h+='<div class="feedback"><p>'+q.pembahasan+'</p><p><button class="btn sec sm" onclick="openAisnScoped(\''+q.id+'\',\'skd\')">Tanya AiSN soal ini</button></p></div>';if(T.belajar&&!T.done&&T.revealed&&T.revealed.has(T.idx)&&T.ans[T.idx]!==null)h+='<div class="feedback"><p>'+(q.subtes==='TKP'?('Skor jawabanmu: '+q.skor[T.ans[T.idx]]+' dari 5. Skor tiap opsi: '+Object.entries(q.skor).map(function(e){return e[0]+'='+e[1]}).join(', ')+'.'):'Kunci: '+q.kunci+'.')+'</p><p>'+q.pembahasan+'</p><p><button class="btn sm" onclick="belajarLanjut()">Lanjut</button> <button class="btn sec sm" onclick="openAisnScoped(\''+q.id+'\',\'skd\')">Tanya AiSN soal ini</button></p></div>';
 h+='<div id="tResult"></div></div>';$('#tryoutBox').innerHTML=h}
-function finishTryout(){T.done=true;const qs=tQs();let twk=0,tiu=0,tkp=0,weak={};qs.forEach((q,i)=>{const a=T.ans[i];if(a===null){weak[q.subtopik||q.aspek]=(weak[q.subtopik||q.aspek]||0)+1;return}if(q.subtes==='TKP')tkp+=q.skor[a];else if(a===q.kunci){if(q.subtes==='TWK')twk+=5;else tiu+=5}else weak[q.subtopik||q.aspek]=(weak[q.subtopik||q.aspek]||0)+1});
+function finishTryout(){T.done=true;const qs=tQs();recordAttemptStats(qs);let twk=0,tiu=0,tkp=0,weak={};qs.forEach((q,i)=>{const a=T.ans[i];if(a===null){weak[q.subtopik||q.aspek]=(weak[q.subtopik||q.aspek]||0)+1;return}if(q.subtes==='TKP')tkp+=q.skor[a];else if(a===q.kunci){if(q.subtes==='TWK')twk+=5;else tiu+=5}else weak[q.subtopik||q.aspek]=(weak[q.subtopik||q.aspek]||0)+1});
 try{const rec={modeLabel:(T.mode==='demo'?'Demo 9 soal':(T.list?('Latihan · '+T.topic):'Paket SKD 01')),twk:twk,tiu:tiu,tkp:tkp,total:twk+tiu+tkp,ok:twk>=65&&tiu>=80&&tkp>=166,date:new Date().toLocaleString('id-ID')};lsSet('skdcpns_last_result',rec);const b=lsGet('skdcpns_best');if(!b||rec.total>b.total)lsSet('skdcpns_best',rec)}catch(e){}
 renderTryout();const ok=twk>=65&&tiu>=80&&tkp>=166;
-$('#tResult').innerHTML='<div class="card"><h3>Hasil '+(T.mode==='demo'?'demo (9 soal, skor tidak sebanding dengan 110 soal)':'Paket 01')+'</h3><p>TWK <b>'+twk+'</b> / 150 (ambang 65) &middot; TIU <b>'+tiu+'</b> / 175 (ambang 80) &middot; TKP <b>'+tkp+'</b> / 225 (ambang 166) &middot; Total <b>'+(twk+tiu+tkp)+'</b></p><p><span class="'+(ok?'badgeok':'badgefail')+'">'+(ok?'Memenuhi semua ambang batas':'Belum memenuhi ambang batas')+'</span></p><p class="note">Subtopik dengan soal salah/kosong terbanyak: '+Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]+' ('+e[1]+')').join(', ')+'</p></div>'}
-setInterval(()=>{if(T.done)return;const box=$('#tryoutBox');if(!box||!box.innerHTML)return;if(T.left>0){T.left--;const el=document.getElementById('tTimer');if(el){const mm=String(Math.floor(T.left/60)).padStart(2,'0'),ss=String(T.left%60).padStart(2,'0');el.textContent=mm+':'+ss}if(T.left===0)finishTryout()}},1000);
+$('#tResult').innerHTML='<div class="card"><h3>Hasil '+(T.mode==='demo'?'demo (9 soal, skor tidak sebanding dengan 110 soal)':'Paket 01')+'</h3><p>TWK <b>'+twk+'</b> / 150 (ambang 65) &middot; TIU <b>'+tiu+'</b> / 175 (ambang 80) &middot; TKP <b>'+tkp+'</b> / 225 (ambang 166) &middot; Total <b>'+(twk+tiu+tkp)+'</b></p><p><span class="'+(ok?'badgeok':'badgefail')+'">'+(ok?'Memenuhi semua ambang batas':'Belum memenuhi ambang batas')+'</span></p><p class="note">Subtopik dengan soal salah/kosong terbanyak: '+Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]+' ('+e[1]+')').join(', ')+'</p>'+(window._boardNote?'<p class="note">'+window._boardNote+'</p>':'')+'</div>'}
+setInterval(()=>{if(T.done||T.belajar)return;const box=$('#tryoutBox');if(!box||!box.innerHTML)return;if(T.left>0){T.left--;const el=document.getElementById('tTimer');if(el){const mm=String(Math.floor(T.left/60)).padStart(2,'0'),ss=String(T.left%60).padStart(2,'0');el.textContent=mm+':'+ss}if(T.left===0)finishTryout()}},1000);
 
 /* ---- v3: menu, search, AiSN, inner pages, demo-local auth ---- */
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -384,33 +412,31 @@ function searchDetail(i,kind,idx){
   const it=(window._searchHits||[])[i];if(!it)return;
   if(it.kind==='bagian'){$('#searchDlg').close();showHome();setTimeout(()=>{const el=document.querySelector(it.href);if(el)el.scrollIntoView({behavior:'smooth'})},60);return}
   const q=it.kind==='soal'?SKD[it.idx]:SKB[it.idx];
-  let h='<div class="card"><p><b>'+esc(q.soal)+'</b></p>';
-  Object.entries(q.opsi).forEach(([k,v])=>{h+='<p>'+k+'. '+esc(v)+(q.subtes==='TKP'&&q.skor?' <span class="note">(skor '+q.skor[k]+')</span>':'')+'</p>'});
-  h+='<div class="feedback"><b>'+(q.subtes==='TKP'?'Pembahasan (skor 5 pada opsi terbaik).':'Kunci: '+q.kunci+'.')+'</b><p>'+esc(q.pembahasan)+'</p></div></div>';
-  $('#searchOut').innerHTML=h+'<p><button class="btn sec sm" onclick="document.getElementById(\'searchInput\').value=\'\';doSearch(\'\')">Kembali ke pencarian</button></p>';
+  $('#searchOut').innerHTML=questionDetailHTML(q)+'<p><button class="btn sm" onclick="openAisnScoped(\''+q.id+'\',\''+(it.kind==='soal'?'skd':'skb')+'\')">Tanya AiSN soal ini</button> <button class="btn sec sm" onclick="document.getElementById(\'searchInput\').value=\'\';doSearch(\'\')">Kembali ke pencarian</button></p>';
 }
 function aisnAsk(){
   const q=($('#aisnQ').value||'').trim().toLowerCase();const out=$('#aisnOut');
   if(q.length<3){out.innerHTML='<p class="note">Tulis pertanyaan dulu, minimal 3 huruf.</p>';return}
+  const aq=aisnQuotaToday();if(aq.used>=3){out.innerHTML='<p>Kuota gratis AiSN hari ini sudah habis (3 pertanyaan per hari, dihitung di perangkat ini). Coba lagi besok, atau lihat Premium untuk kuota lebih besar.</p><p><button class="btn sec sm" onclick="showInner(\'premium\')">Lihat Premium</button></p>';updateAisnQuota();return}
+  aq.used++;lsSet('skdcpns_aisn_harian',aq);
   const words=q.split(/[^a-z0-9]+/).filter(w=>w.length>3);
-  const pool=SKD.concat(SKB).map(x=>({q:x,hay:(x.soal+' '+x.pembahasan+' '+(x.subtopik||x.aspek||'')+' '+(x.jabatan||'')).toLowerCase()}));
+  const pool=aisnPool().map(x=>({q:x,hay:(x.soal+' '+x.pembahasan+' '+(x.subtopik||x.aspek||'')+' '+(x.jabatan||'')).toLowerCase()}));
   const scored=pool.map(p=>{let sc=0;words.forEach(w=>{if(p.hay.indexOf(w)>=0)sc++});return{sc,p}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,2);
-  if(!scored.length){out.innerHTML='<p>Belum ada pembahasan Batch 1 yang cocok dengan kata kunci itu. Coba kata yang ada di soal, misalnya &ldquo;pelayanan&rdquo;, &ldquo;deret&rdquo;, atau &ldquo;arsip&rdquo;.</p>';return}
-  out.innerHTML=scored.map(x=>{const q2=x.p.q;return '<div class="card" style="margin-top:10px"><p><b>'+esc(q2.soal)+'</b></p><div class="feedback"><p>'+esc(q2.pembahasan)+'</p></div><p class="note">Sumber: '+(q2.subtes||'SKB')+' · '+esc(q2.subtopik||q2.aspek||q2.jabatan||'')+'</p></div>'}).join('')+'<p class="note">AiSN demo: jawaban diambil dari pembahasan soal yang sudah ditulis, bukan dari model AI.</p>';
+  if(!scored.length){updateAisnQuota();out.innerHTML='<p>Belum ada pembahasan Batch 1 yang cocok dengan kata kunci itu. Coba kata yang ada di soal, misalnya &ldquo;pelayanan&rdquo;, &ldquo;deret&rdquo;, atau &ldquo;arsip&rdquo;.</p>';return}
+  out.innerHTML=(window._aisnScope?'<p class="note"><b>Menjawab dari pembahasan soal '+esc(window._aisnScope.id)+'</b> — cakupan: soal ini + subtopik yang sama.</p>':'')+scored.map(x=>{const q2=x.p.q;return '<div class="card" style="margin-top:10px"><p><b>'+esc(q2.soal)+'</b></p><div class="feedback"><p>'+esc(q2.pembahasan)+'</p></div><p class="note">Sumber: '+(q2.subtes||'SKB')+' · '+esc(q2.subtopik||q2.aspek||q2.jabatan||'')+'</p></div>'}).join('')+'<p class="note">AiSN demo: jawaban diambil dari pembahasan soal yang sudah ditulis, bukan dari model AI.</p>';
+  updateAisnQuota();
 }
 function countsBy(list,key){const m={};list.forEach(q=>{const k=q[key];if(!k)return;m[k]=(m[k]||0)+1});return m}
 function renderInnerPage(page){
   $('#homeView').style.display='none';$('#inner').style.display='block';window.scrollTo(0,0);
   const back='<p><button class="btn sec" onclick="showHome()">Kembali ke beranda</button></p>';
-  if(page==='materi'){
+  if(page==='dashboard'){renderDashboardPage(back);} else if(page==='materi'){
     const groups={};SKD.forEach(q=>{const k=q.subtes;groups[k]=groups[k]||{};groups[k][q.subtopik||q.aspek]=(groups[k][q.subtopik||q.aspek]||0)+1});
     let h='<h1 class="innerh1">Materi SKD — dari bank Batch 1</h1><p>Jumlah soal per subtopik di Paket 01. Isi bab lengkap masih ditulis ulang; angka di bawah dihitung langsung dari bank soal.</p>';
     Object.keys(groups).forEach(k=>{h+='<h3>'+k+'</h3><div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px">'+Object.entries(groups[k]).map(([t,c])=>'<div class="card"><h3>'+esc(t)+'</h3><p>'+c+' soal</p><p><button class="btn sec sm" onclick="startPractice(\''+t.replace(/'/g,'')+'\',\''+k+'\')">Latihan subtopik ini</button></p></div>').join('')+'</div>'});
     $('#innerContent').innerHTML=h+back;
   } else if(page==='latihan'){
-    const c1=countsBy(SKD,'subtopik');const c2=countsBy(SKD,'aspek');
-    const rows=Object.entries(c1).concat(Object.entries(c2));
-    $('#innerContent').innerHTML='<h1 class="innerh1">Latihan per subtopik</h1><p>Pilih subtopik untuk mengerjakan soal-soalnya saja, dengan timer per soal 90 detik.</p><div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px">'+rows.map(([t,c])=>'<div class="card"><h3>'+esc(t)+'</h3><p>'+c+' soal</p><p><button class="btn sec sm" onclick="startPractice(\''+t.replace(/'/g,'')+'\',\'\')">Mulai latihan</button></p></div>').join('')+'</div>'+back;
+    renderLatihanPage(back);
   } else if(page==='belajar'){
     const u=lsGet('skdcpns_demo_user');const last=lsGet('skdcpns_last_result');const best=lsGet('skdcpns_best');
     let h='<h1 class="innerh1">Belajarku</h1>';
@@ -421,15 +447,22 @@ function renderInnerPage(page){
     $('#innerContent').innerHTML=h+back;
   } else if(page==='peluang'){
     $('#innerContent').innerHTML='<h1 class="innerh1">Peluang lolos — cek ambang batas</h1><p>Masukkan perkiraan skormu. Ambang kebutuhan umum: TWK 65, TIU 80, TKP 166. Satu subtes kurang saja sudah gugur.</p><label>TWK (maks 150)</label><input id="plTwk" type="number" value="70" min="0" max="150"><label>TIU (maks 175)</label><input id="plTiu" type="number" value="85" min="0" max="175"><label>TKP (maks 225)</label><input id="plTkp" type="number" value="180" min="0" max="225"><p><button class="btn" onclick="peluangCheck()">Cek peluang</button></p><div id="plOut"></div><p class="note">Perkiraan kasar dari ambang umum saja; formasi, kebutuhan khusus, dan perangkingan tidak dihitung di sini.</p>'+back;
+  } else if(page==='peringkat'){
+    const board=lsGet('skdcpns_board')||[];
+    const rows=board.slice().sort(function(a,b){return b.total-a.total});
+    let h='<h1 class="innerh1">Papan Peringkat — perangkat ini</h1><p>Hanya percobaan pertama per mode (Ujian/CAT) di perangkat ini yang masuk papan. Tersimpan lokal di perangkat ini, bukan peringkat nasional.</p>';
+    if(rows.length){h+='<div class="card">'+rows.map(function(r,i){return '<p><b>#'+(i+1)+' '+esc(r.name)+'</b> · '+(r.mode==='cat'?'Mode CAT':'Mode Ujian')+' · TWK '+r.twk+' · TIU '+r.tiu+' · TKP '+r.tkp+' · Total <b>'+r.total+'</b> <span class="note">'+esc(r.date)+'</span></p>'}).join('')+'</div>'}
+    else{h+='<p class="note">Belum ada percobaan yang masuk papan di perangkat ini. Selesaikan Paket 01 (Mode Ujian/CAT) untuk mencatat skor pertamamu.</p><h3>Contoh — bukan peserta sungguhan</h3><div class="card"><p>Contoh Peserta 1 · Mode Ujian · Total 420</p><p>Contoh Peserta 2 · Mode CAT · Total 385</p><p>Contoh Peserta 3 · Mode Ujian · Total 350</p><p class="note">Baris contoh di atas hanya ilustrasi format papan; bukan data peserta.</p></div>'}
+    $('#innerContent').innerHTML=h+back;
   } else if(page==='kartu'){
-    const pick=[];['TWK','TIU','TKP'].forEach(st=>{pick.push.apply(pick,SKD.filter(q=>q.subtes===st).slice(0,4))});
-    $('#innerContent').innerHTML='<h1 class="innerh1">Kartu hafalan</h1><p>12 kartu dari Batch 1 (4 per subtes). Klik kartu untuk membalik dan melihat kunci + pembahasan.</p><div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">'+pick.map((q,i)=>'<button class="fcard" onclick="this.classList.toggle(\'flipped\')"><span class="front"><b>'+q.subtes+' · '+esc(q.subtopik||q.aspek)+'</b><br>'+esc(q.soal)+'<br><span class="note">Klik untuk membalik</span></span><span class="back"><b>'+(q.subtes==='TKP'?'Skor tiap opsi ada di pembahasan.':'Kunci: '+q.kunci)+'</b><br>'+esc(q.pembahasan)+'</span></button>').join('')+'</div>'+back;
+    renderKartuPage(back);
   }
 }
 function startPractice(topic,subtes){
   const list=SKD.filter(q=>(q.subtopik||q.aspek)===topic&&(!subtes||q.subtes===subtes));
   if(!list.length){alert('Tidak ada soal untuk subtopik ini di Batch 1.');return}
-  T.list=list;T.topic=topic;T.mode='prak';T.ans=Array(list.length).fill(null);T.flag=new Set();T.idx=0;T.done=false;T.left=list.length*90;
+  if(latihanUsedToday()>=10){latihanLimitNotice();return}
+  T.list=list;T.topic=topic;T.mode='prak';T.cat=false;T.belajar=false;T.revealed=new Set();T.counted=new Set();T.ans=Array(list.length).fill(null);T.flag=new Set();T.idx=0;T.done=false;T.left=list.length*90;
   showHome();renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'});
 }
 function peluangCheck(){
@@ -461,6 +494,194 @@ function updateAuthUI(){
   const u=lsGet('skdcpns_demo_user');
   document.querySelectorAll('a.masuk').forEach(a=>{a.textContent=u?('Halo, '+u.name.split(' ')[0]+' · '+(u.provider==='google'?'Google':'Demo lokal')):'Masuk'});
 }
+
+/* ---- batch 1: modes, leaderboard, latihan stats, kartu SRS, AiSN quota ---- */
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function qCorrect(q,a){if(a===null||a===undefined)return false;if(q.subtes==='TKP')return (q.skor?q.skor[a]:0)>=4;return a===q.kunci}
+function selectTryMode(m,el){window._tryMode=m;document.querySelectorAll('#modeSeg button').forEach(function(b){b.classList.toggle('on',b===el)})}
+function startTryoutMode(){const m=window._tryMode||'ujian';T.list=null;T.mode='full';T.cat=(m==='cat');T.belajar=(m==='belajar');T.ans=Array(SKD.length).fill(null);T.idx=0;T.done=false;T.left=6000;T.revealed=new Set();T.counted=new Set();renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'})}
+function answerTryout(k){
+  if(T.done)return;
+  if(T.belajar&&T.revealed&&T.revealed.has(T.idx))return;
+  T.ans[T.idx]=k;
+  if(T.list&&T.counted&&!T.counted.has(T.idx)){T.counted.add(T.idx);latihanBump()}
+  if(T.belajar){if(!T.revealed)T.revealed=new Set();T.revealed.add(T.idx)}
+  renderTryout();
+}
+function belajarLanjut(){const qs=tQs();if(T.idx<qs.length-1){T.idx++;renderTryout()}else finishTryout()}
+function recordAttemptStats(qs){
+  try{
+    const stats=lsGet('skdcpns_latihan_stats')||{};const wrong=[];
+    qs.forEach(function(q,i){const a=T.ans[i];const key=(q.subtopik||q.aspek||'');const st=stats[key]||(stats[key]={ok:0,n:0});st.n++;if(qCorrect(q,a))st.ok++;else wrong.push(q.id)});
+    lsSet('skdcpns_latihan_stats',stats);
+    lsSet('skdcpns_wrong',wrong);
+    window._boardNote='';
+    if(!T.list&&T.mode==='full'&&qs.length===110&&!T.belajar){
+      const modeName=T.cat?'cat':'ujian';
+      const board=lsGet('skdcpns_board')||[];
+      const u=lsGet('skdcpns_demo_user');
+      let twk=0,tiu=0,tkp=0;
+      qs.forEach(function(q,i){const a=T.ans[i];if(a===null)return;if(q.subtes==='TKP')tkp+=q.skor[a];else if(a===q.kunci){if(q.subtes==='TWK')twk+=5;else tiu+=5}});
+      if(board.some(function(e){return e.mode===modeName})){window._boardNote='Latihan ulang (tidak masuk papan)';}
+      else{board.push({name:u?u.name:'Tamu',mode:modeName,twk:twk,tiu:tiu,tkp:tkp,total:twk+tiu+tkp,date:new Date().toLocaleString('id-ID')});lsSet('skdcpns_board',board);window._boardNote='Masuk papan peringkat.';}
+    }
+  }catch(e){}
+}
+function latihanStats(){return lsGet('skdcpns_latihan_stats')||{}}
+function latihanUsedToday(){const d=todayKey();const r=lsGet('skdcpns_latihan_harian')||{date:d,used:0};return r.date===d?r.used:0}
+function latihanBump(){const d=todayKey();let r=lsGet('skdcpns_latihan_harian')||{date:d,used:0};if(r.date!==d)r={date:d,used:0};r.used++;lsSet('skdcpns_latihan_harian',r)}
+function latihanLimitNotice(){window._latihanNotice=true;showInner('latihan')}
+function renderLatihanPage(back){
+  const c1=countsBy(SKD,'subtopik');const c2=countsBy(SKD,'aspek');
+  const rows=Object.entries(c1).concat(Object.entries(c2));
+  const stats=latihanStats();const used=latihanUsedToday();
+  const enriched=rows.map(function(r){const st=stats[r[0]];return{t:r[0],c:r[1],acc:st?Math.round(st.ok/st.n*100):null}});
+  enriched.sort(function(a,b){if(a.acc===null&&b.acc===null)return 0;if(a.acc===null)return 1;if(b.acc===null)return -1;return a.acc-b.acc});
+  let h='<h1 class="innerh1">Latihan per subtopik</h1><p>Pilih subtopik untuk mengerjakan soal-soalnya saja, dengan timer per soal 90 detik. Urutan: akurasi terendah dulu.</p>';
+  if(window._latihanNotice){h+='<div class="card"><p><b>Batas latihan gratis hari ini sudah tercapai (10 soal/hari).</b></p><p class="note">Batas dihitung di perangkat ini dan pulih besok. Premium menambah kuota latihan.</p><p><button class="btn sec sm" onclick="showInner(\'premium\')">Lihat Premium</button></p></div>';window._latihanNotice=false}
+  h+='<p class="note">Latihan gratis hari ini: <b>'+used+'/10</b> soal. Subtopik tanpa data tampil di akhir sebagai "Belum dilatih". Akurasi dihitung dari jawaban tryout/latihan di perangkat ini (TKP dihitung benar bila skor 4-5).</p>';
+  h+='<div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px">'+enriched.map(function(r){return '<div class="card"><h3>'+esc(r.t)+'</h3><p>'+r.c+' soal</p><p>'+(r.acc===null?'<span class="note">Belum dilatih</span>':'Akurasi: <b>'+r.acc+'%</b>')+'</p><p><button class="btn sec sm" onclick="startPractice(\''+r.t.replace(/'/g,'')+'\',\'\')">Mulai latihan</button></p></div>'}).join('')+'</div>';
+  const wrong=lsGet('skdcpns_wrong')||[];
+  h+='<h3>Ulangi soal yang salah</h3>';
+  if(wrong.length){h+='<p>'+wrong.length+' soal salah dari sesi tryout/latihan terakhir.</p><p><button class="btn" onclick="startWrongPractice()">Ulangi '+wrong.length+' soal yang salah</button></p>'}
+  else{h+='<p class="note">Belum ada soal yang salah dari tryout/latihan terakhir di perangkat ini.</p>'}
+  $('#innerContent').innerHTML=h+back;
+}
+function startWrongPractice(){
+  const ids=lsGet('skdcpns_wrong')||[];const list=SKD.filter(function(q){return ids.indexOf(q.id)>=0});
+  if(!list.length){alert('Tidak ada soal yang salah untuk diulang.');return}
+  if(latihanUsedToday()>=10){latihanLimitNotice();return}
+  T.list=list;T.topic='Soal yang salah';T.mode='prak';T.cat=false;T.belajar=false;T.revealed=new Set();T.counted=new Set();T.ans=Array(list.length).fill(null);T.flag=new Set();T.idx=0;T.done=false;T.left=list.length*90;
+  showHome();renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'});
+}
+function kartuPick(){const p=[];['TWK','TIU','TKP'].forEach(function(st){p.push.apply(p,SKD.filter(function(q){return q.subtes===st}).slice(0,4))});return p}
+function kartuStore(){return lsGet('skdcpns_kartu')||{}}
+function kartuDueList(){const st=kartuStore();const today=todayKey();return kartuPick().map(function(q){const rec=st[q.id]||null;return{q:q,rec:rec,due:!rec||(rec.due||'')<=today}})}
+function renderKartuPage(back){
+  const all=kartuDueList();const showAll=window._kartuShowAll===true;
+  const dueN=all.filter(function(x){return x.due}).length;
+  let visible=showAll?all.slice().sort(function(a,b){return (a.due===b.due?0:(a.due?-1:1))}):all.filter(function(x){return x.due});
+  let h='<h1 class="innerh1">Kartu hafalan</h1><p>12 kartu dari Batch 1 (4 per subtes). Klik kartu untuk membalik dan melihat kunci + pembahasan. Penilaian tersimpan di perangkat ini saja.</p>';
+  h+='<p><b>Jatuh tempo hari ini: <span id="kartuDueN">'+dueN+'</span></b> &nbsp; <button class="btn sec sm" onclick="window._kartuShowAll=!window._kartuShowAll;renderInnerPage(\'kartu\')">'+(showAll?'Hanya yang jatuh tempo':'Semua kartu')+'</button></p>';
+  if(!visible.length){h+='<p class="note">Tidak ada kartu yang jatuh tempo hari ini. Gunakan tombol "Semua kartu" untuk melihat semuanya.</p>'}
+  h+='<div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">'+visible.map(function(x){const q=x.q;return '<div class="fwrap" data-kid="'+q.id+'"><button class="fcard" onclick="kartuFlip(this)"><span class="front"><b>'+q.subtes+' · '+esc(q.subtopik||q.aspek)+'</b><br>'+esc(q.soal)+'<br><span class="note">Klik untuk membalik</span></span><span class="back"><b>'+(q.subtes==='TKP'?'Skor tiap opsi ada di pembahasan.':'Kunci: '+q.kunci)+'</b><br>'+esc(q.pembahasan)+'</span></button><div class="fgrade" style="display:none;margin-top:8px"><button class="btn sec sm" onclick="gradeKartu(\''+q.id+'\',false)">Lupa</button> <button class="btn sm" onclick="gradeKartu(\''+q.id+'\',true)">Ingat</button>'+(x.rec?'<span class="note"> Level '+x.rec.level+' · jatuh tempo '+x.rec.due+'</span>':'')+'</div></div>'}).join('')+'</div>';
+  $('#innerContent').innerHTML=h+back;
+}
+function kartuFlip(btn){const flipped=btn.classList.toggle('flipped');const g=btn.parentElement.querySelector('.fgrade');if(g)g.style.display=flipped?'block':'none'}
+function gradeKartu(id,ingat){
+  const st=kartuStore();const rec=st[id]||{level:0,due:todayKey()};
+  if(!ingat){rec.level=0;rec.due=todayKey()}
+  else{rec.level=(rec.level||0)+1;const iv=[1,3,7,7][Math.min(rec.level-1,3)];const d=new Date();d.setDate(d.getDate()+iv);rec.due=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  st[id]=rec;lsSet('skdcpns_kartu',st);renderInnerPage('kartu');
+}
+function aisnQuotaToday(){const d=todayKey();let r=lsGet('skdcpns_aisn_harian')||{date:d,used:0};if(r.date!==d)r={date:d,used:0};return r}
+function updateAisnQuota(){const el=$('#aisnQuota');if(!el)return;const r=aisnQuotaToday();el.textContent='Sisa hari ini: '+(3-r.used)+' pertanyaan. Kuota gratis, dihitung di perangkat ini.'}
+function aisnPool(){
+  const sc=window._aisnScope;
+  if(sc){
+    if(sc.bank==='skb'){const base=SKB.filter(function(q){return q.id===sc.id})[0];if(!base)return SKB;return SKB.filter(function(q){return q.jabatan===base.jabatan})}
+    const base=SKD.filter(function(q){return q.id===sc.id})[0];if(!base)return SKD;const key=base.subtopik||base.aspek;return SKD.filter(function(q){return q.subtes===base.subtes&&(q.subtopik||q.aspek)===key});
+  }
+  return SKD.concat(SKB);
+}
+function openAisnScoped(id,bank){
+  window._aisnScope={id:id,bank:bank};
+  const sd=document.getElementById('searchDlg');if(sd&&sd.open)sd.close();
+  showHome();setFeat(4);
+  const t=document.getElementById('aisnTitle');if(t)t.textContent='AiSN — menjawab dari pembahasan soal '+id;
+  const n=document.getElementById('aisnScopeNote');if(n){n.style.display='block';n.innerHTML='Cakupan: soal <b>'+esc(id)+'</b> + subtopik yang sama. <button class="btn sec sm" onclick="clearAisnScope()">Tanya umum</button>'}
+  updateAisnQuota();
+  const inp=document.getElementById('aisnQ');if(inp)inp.focus();
+  const fp=document.getElementById('featPanel');if(fp)fp.scrollIntoView({behavior:'smooth'});
+}
+function clearAisnScope(){window._aisnScope=null;const t=document.getElementById('aisnTitle');if(t)t.textContent='AiSN — tanya dari pembahasan';const n=document.getElementById('aisnScopeNote');if(n)n.style.display='none'}
+
+/* ---- dashboard premium (2026-12-10): gerbang lunak perangkat-lokal, POC saja ---- */
+/* Kode aktivasi adalah placeholder yang ditetapkan pemilik dan terlihat di sumber halaman, jadi ini HANYA gerbang lunak untuk POC. Penegakan premium yang sesungguhnya butuh backend. */
+const PREMIUM_CODES=["SKDCPNS-PREMIUM-2026"];
+
+function isPremium(){try{const p=lsGet('skdcpns_premium');return !!(p&&p.active)}catch(e){return false}}
+function premiumStatusLine(){return 'Premium aktif di perangkat ini (kode aktivasi, tanpa tanggal kedaluwarsa untuk POC).'}
+function openDashboard(){if(isPremium()){showInner('dashboard')}else{openPremiumDialog()}}
+function openPremiumDialog(){const d=$('#premDlg');const e=$('#premErr');if(e)e.textContent='';const i=$('#premCode');if(i)i.value='';if(d){if(!d.open)d.showModal();if(i)i.focus()}}
+function submitPremiumCode(){
+  const inp=$('#premCode');const err=$('#premErr');
+  const code=(inp.value||'').trim();
+  if(!code){err.textContent='Masukkan kode aktivasinya dulu.';return}
+  if(PREMIUM_CODES.indexOf(code)<0){err.textContent='Kode aktivasi tidak cocok. Periksa lagi kode yang diberikan setelah pembelian.';return}
+  lsSet('skdcpns_premium',{active:true,code:code,since:new Date().toLocaleString('id-ID')});
+  const d=$('#premDlg');if(d)d.close();
+  showInner('dashboard');
+}
+function deactivatePremium(){lsSet('skdcpns_premium',null);showHome();openPremiumDialog()}
+function dashTryout(m){showHome();window._tryMode=m;startTryoutMode()}
+function startSubtesPractice(subtes){
+  if(latihanUsedToday()>=10){latihanLimitNotice();return}
+  const list=SKD.filter(function(q){return q.subtes===subtes});
+  if(!list.length)return;
+  T.list=list;T.topic='Latihan '+subtes;T.mode='prak';T.cat=false;T.belajar=false;T.revealed=new Set();T.counted=new Set();T.ans=Array(list.length).fill(null);T.flag=new Set();T.idx=0;T.done=false;T.left=list.length*90;
+  showHome();renderTryout();document.getElementById('tryoutBox').scrollIntoView({behavior:'smooth'});
+}
+function questionDetailHTML(q){
+  let h='<div class="card"><p><b>'+esc(q.soal)+'</b></p>';
+  Object.entries(q.opsi).forEach(([k,v])=>{h+='<p>'+k+'. '+esc(v)+(q.subtes==='TKP'&&q.skor?' <span class="note">(skor '+q.skor[k]+')</span>':'')+'</p>'});
+  h+='<div class="feedback"><b>'+(q.subtes==='TKP'?'Pembahasan (skor 5 pada opsi terbaik).':'Kunci: '+q.kunci+'.')+'</b><p>'+esc(q.pembahasan)+'</p></div></div>';
+  return h;
+}
+var dashPembFilter={sub:'Semua',q:''};
+function dashPembSetFilter(f){dashPembFilter.sub=f;renderDashPembList()}
+function renderDashPembList(){
+  const fEl=$('#dashPembFilters');const lEl=$('#dashPembList');if(!lEl)return;
+  if(fEl){fEl.innerHTML='<div class="modeseg" role="group" aria-label="Filter subtes">'+['Semua','TWK','TIU','TKP'].map(function(f){return '<button class="'+(dashPembFilter.sub===f?'on':'')+'" onclick="dashPembSetFilter(\''+f+'\')">'+f+'</button>'}).join('')+'</div>'}
+  const q=(dashPembFilter.q||'').trim().toLowerCase();
+  const rows=SKD.filter(function(it){if(dashPembFilter.sub!=='Semua'&&it.subtes!==dashPembFilter.sub)return false;if(!q)return true;return (it.soal+' '+(it.subtopik||it.aspek||'')+' '+it.id).toLowerCase().indexOf(q)>=0});
+  lEl.innerHTML='<p class="note">Menampilkan <b>'+rows.length+'</b> dari 110 soal.</p>'+rows.map(function(it){
+    const stem=it.soal.length>90?it.soal.slice(0,90)+'…':it.soal;
+    return '<button class="opt dashrow" style="min-height:0" onclick="openPembahasanDetail(\''+it.id+'\')"><span class="let">'+it.subtes.slice(0,3)+'</span><span style="text-align:left"><b>'+esc(it.id)+' · '+esc(it.subtopik||it.aspek||'')+'</b> — '+esc(stem)+'</span></button>'}).join('');
+}
+function openPembahasanDetail(id){
+  const idx=SKD.findIndex(function(q){return q.id===id});if(idx<0)return;
+  const q=SKD[idx];const det=$('#dashDetail');if(!det)return;
+  det.innerHTML=questionDetailHTML(q)+'<p><button class="btn sm" onclick="openAisnScoped(\''+q.id+'\',\'skd\')">Tanya AiSN soal ini</button></p>';
+  det.scrollIntoView({behavior:'smooth'});
+}
+function renderDashboardPage(back){
+  window._dashBack=back;
+  if(!isPremium()){
+    $('#innerContent').innerHTML='<h1 class="innerh1">Dashboard Premium</h1><p>Dashboard terkunci. Masukkan kode aktivasi untuk membukanya.</p><p><button class="btn" onclick="openPremiumDialog()">Masukkan kode aktivasi</button></p>'+back;
+    return;
+  }
+  const u=lsGet('skdcpns_demo_user');const best=lsGet('skdcpns_best');
+  let h='<h1 class="innerh1">Dashboard Premium</h1>';
+  h+=u?'<p>Masuk sebagai <b>'+esc(u.name)+'</b> ('+esc(u.email)+')</p>':'<p>Tamu (belum masuk). <button class="btn sec sm" onclick="openAuth()">Masuk / daftar</button></p>';
+  h+='<p class="note">'+premiumStatusLine()+' Aktivasi tersimpan di perangkat ini saja.</p>';
+  h+='<p><button class="btn sec sm" onclick="deactivatePremium()">Nonaktifkan Premium (perangkat ini)</button></p>';
+  h+='<h3>Tryout 1 sampai 5</h3><div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">';
+  h+='<div class="card"><h3>Tryout 1 — Paket SKD 01</h3><p>110 soal · 100 menit · dinilai per subtes.</p>'
+    +(best?'<p class="note">Skor total terbaik: <b>'+best.total+'</b> ('+esc(best.date)+')</p>':'<p class="note">Belum ada skor tersimpan di perangkat ini.</p>')
+    +'<p><button class="btn sm" onclick="dashTryout(\'ujian\')">Mode Ujian</button></p>'
+    +'<p><button class="btn sm" onclick="dashTryout(\'cat\')">Mode CAT</button></p>'
+    +'<p><button class="btn sm" onclick="dashTryout(\'belajar\')">Mode Belajar</button></p></div>';
+  for(let n=2;n<=5;n++){
+    h+='<div class="card"><h3>Tryout '+n+'</h3><p>Belum tersedia — bank soal Paket 0'+n+' masih dalam pembuatan. Hanya Tryout 1 yang bisa dikerjakan saat ini.</p><p><button class="btn sm" disabled>Mode Ujian</button> <button class="btn sm" disabled>Mode CAT</button> <button class="btn sm" disabled>Mode Belajar</button></p></div>';
+  }
+  h+='</div>';
+  h+='<h3>Latihan</h3><p><button class="btn sec sm" onclick="showInner(\'latihan\')">Latihan per subtopik</button> <button class="btn sec sm" onclick="startWrongPractice()">Ulangi soal yang salah</button></p>';
+  h+='<p><button class="btn sec sm" onclick="startSubtesPractice(\'TWK\')">Latihan TWK</button> <button class="btn sec sm" onclick="startSubtesPractice(\'TIU\')">Latihan TIU</button> <button class="btn sec sm" onclick="startSubtesPractice(\'TKP\')">Latihan TKP</button></p>';
+  h+='<h3>Pembahasan — 110 soal SKD</h3><p class="note">Saring berdasarkan subtes atau kata kunci, lalu klik baris soal untuk melihat opsi, kunci atau skor tiap opsi, dan pembahasannya.</p>';
+  h+='<div id="dashPembFilters"></div>';
+  h+='<p><input id="dashPembQ" type="text" placeholder="Cari subtopik atau kata di soal…" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)" oninput="dashPembFilter.q=this.value;renderDashPembList()"></p>';
+  h+='<div id="dashPembList"></div><div id="dashDetail"></div>';
+  h+='<h3>Materi SKD</h3><div class="igrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">';
+  h+='<div class="card"><h3>Materi TWK</h3><p>Subtopik Tes Wawasan Kebangsaan dan jumlah soal Paket 01.</p><p><button class="btn sec sm" onclick="showInner(\'materi\')">Buka Materi</button></p></div>';
+  h+='<div class="card"><h3>Materi TIU</h3><p>Subtopik Tes Intelegensia Umum dan jumlah soal Paket 01.</p><p><button class="btn sec sm" onclick="showInner(\'materi\')">Buka Materi</button></p></div>';
+  h+='<div class="card"><h3>Materi TKP</h3><p>Aspek Tes Karakteristik Pribadi dan jumlah soal Paket 01.</p><p><button class="btn sec sm" onclick="showInner(\'materi\')">Buka Materi</button></p></div>';
+  h+='<div class="card"><h3>Mode CAT</h3><p>Mode CAT meniru layar ujian: 110 soal dalam 100 menit, dengan nomor soal, tanda ragu-ragu, dan waktu yang terus berjalan. Skor percobaan pertama masuk papan peringkat.</p><p><button class="btn sm" onclick="dashTryout(\'cat\')">Mulai Mode CAT Tryout 1</button></p></div>';
+  h+='</div>';
+  $('#innerContent').innerHTML=h+back;
+  renderDashPembList();
+}
+
 updateAuthUI();
 
 </script>
