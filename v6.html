@@ -618,7 +618,10 @@
             <button id="materi-prev-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 transition"></button>
             <button id="materi-next-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white transition"></button>
           </div>
-          <button onclick="toggleMaterialComplete(state.selectedMaterialId)" id="materi-reader-done-btn" class="w-full px-4 py-3 rounded-xl text-sm font-bold bg-navy-900 text-white transition">Tandai Selesai</button>
+          <div class="flex gap-3">
+            <button onclick="toggleMaterialComplete(state.selectedMaterialId)" id="materi-reader-done-btn" class="flex-1 px-4 py-3 rounded-xl text-sm font-bold bg-navy-900 text-white transition">Tandai Selesai</button>
+            <button onclick="toggleSelectedMaterialBookmark()" id="materi-reader-bookmark-btn" class="px-4 py-3 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 transition">Bookmark</button>
+          </div>
         </div>
 
       </section>
@@ -635,6 +638,7 @@
             <button onclick="setPracticeFilter('TWK')" id="pcat-TWK" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">TWK (3.334)</button>
             <button onclick="setPracticeFilter('TIU')" id="pcat-TIU" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">TIU (3.889)</button>
             <button onclick="setPracticeFilter('TKP')" id="pcat-TKP" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">TKP (3.899)</button>
+            <button onclick="setPracticeFilter('MARK')" id="pcat-MARK" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Bookmark</button>
           </div>
         </div>
 
@@ -693,6 +697,7 @@
               </div>
             </div>
           </div>
+          <div id="tryout-history" class="mt-6"></div>
         </div>
 
         <!-- SUB-VIEW 4B: AUTHENTIC CAT BKN INTERFACE -->
@@ -202989,6 +202994,7 @@
       cloudSync: 'idle',
       dashboardTab: 'beranda',
       completedMaterials: new Set(),
+      bookmarks: new Set(),
       activeMaterialCategory: 'TWK',
       materialSearch: '',
       materialFilter: 'all',
@@ -203093,6 +203099,7 @@
         seenPracticeIds: Array.from(state.practiceSeen).slice(-2000),
         bestTryout: state.tryout.lastResult || null,
         tryoutHistory: state.tryoutHistory || [],
+        bookmarks: Array.from(state.bookmarks),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
     }
@@ -203125,6 +203132,7 @@
           if (Array.isArray(d.seenPracticeIds)) state.practiceSeen = new Set(d.seenPracticeIds);
           if (d.bestTryout) state.tryout.lastResult = d.bestTryout;
           if (Array.isArray(d.tryoutHistory)) state.tryoutHistory = d.tryoutHistory;
+          if (Array.isArray(d.bookmarks)) state.bookmarks = new Set(d.bookmarks);
         }
         state.cloudSync = 'ok';
       } catch (err) {
@@ -203152,6 +203160,7 @@
       state.tryout.answers = {};
       state.tryout.doubtful = {};
       state.tryoutHistory = [];
+      state.bookmarks = new Set();
       state.progressLoaded = false;
     }
 
@@ -203530,7 +203539,7 @@
         btn.innerHTML = c + ' <span class="text-[11px] font-semibold opacity-70">' + cDone + '/' + cList.length + '</span>';
       });
 
-      const filterDefs = [['all', 'Semua'], ['todo', 'Belum dibaca'], ['done', 'Selesai']];
+      const filterDefs = [['all', 'Semua'], ['todo', 'Belum dibaca'], ['done', 'Selesai'], ['mark', 'Bookmark']];
       document.getElementById('materi-filters').innerHTML = filterDefs.map(([f, label]) =>
         `<button onclick="setMaterialFilter('${f}')" class="px-3 py-1.5 rounded-full text-xs transition ${state.materialFilter === f ? 'font-bold bg-navy-900 text-white' : 'font-semibold bg-white border border-slate-200 text-slate-600'}">${label}</button>`
       ).join('');
@@ -203564,9 +203573,14 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">${mat.category} \u2022 ${mat.duration}</span>
               <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">${mat.title}</h2>
             </div>
+            <div class="flex gap-2">
+            <button onclick="toggleBookmark('m:${mat.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${state.bookmarks.has('m:' + mat.id) ? 'bg-amber-400 text-navy-900' : 'bg-white/15 hover:bg-white/25 text-white'}">
+              ${state.bookmarks.has('m:' + mat.id) ? '\u2605 Bookmark' : '\u2606 Bookmark'}
+            </button>
             <button onclick="toggleMaterialComplete('${mat.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${isDone ? 'bg-emerald-500 text-navy-900' : 'bg-white/15 hover:bg-white/25 text-white'}">
               ${isDone ? '\u2713 Sudah Selesai' : 'Tandai Selesai'}
             </button>
+            </div>
           </div>
           ${toc ? `<div class="px-6 pt-4"><div class="flex flex-wrap gap-1.5">${toc}</div></div>` : ''}
           <div class="p-6 pt-3">
@@ -203575,6 +203589,12 @@
         `;
           const doneBtn = document.getElementById('materi-reader-done-btn');
           doneBtn.textContent = isDone ? '\u2713 Sudah Selesai \u2014 Batalkan Tanda' : 'Tandai Selesai';
+          const bmBtn = document.getElementById('materi-reader-bookmark-btn');
+          if (bmBtn) {
+            const isMarked = state.bookmarks.has('m:' + mat.id);
+            bmBtn.textContent = isMarked ? '\u2605 Bookmark' : '\u2606 Bookmark';
+            bmBtn.className = 'px-4 py-3 rounded-xl text-sm font-bold transition ' + (isMarked ? 'bg-amber-100 border border-amber-300 text-amber-800' : 'bg-white border border-slate-200 text-slate-700');
+          }
           doneBtn.className = 'w-full px-4 py-3 rounded-xl text-sm font-bold transition ' + (isDone ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-navy-900 text-white');
           const idx = catList.findIndex(m => m.id === mat.id);
           const prev = catList[idx - 1];
@@ -203600,6 +203620,7 @@
       const list = catList.filter(m => {
         if (state.materialFilter === 'todo' && state.completedMaterials.has(m.id)) return false;
         if (state.materialFilter === 'done' && !state.completedMaterials.has(m.id)) return false;
+        if (state.materialFilter === 'mark' && !state.bookmarks.has('m:' + m.id)) return false;
         return !q || (m.title + ' ' + m.summary).toLowerCase().includes(q);
       });
       document.getElementById('materi-search-empty').classList.toggle('hidden', list.length > 0);
@@ -203669,6 +203690,24 @@
     }
     window.addEventListener('hashchange', handleMaterialHash);
 
+
+    function toggleBookmark(key) {
+      if (state.bookmarks.has(key)) {
+        state.bookmarks.delete(key);
+        showToast('Bookmark dihapus.', 'info');
+      } else {
+        state.bookmarks.add(key);
+        showToast('Ditambahkan ke bookmark.');
+      }
+      saveProgress();
+      if (state.dashboardTab === 'materi' || state.selectedMaterialId) renderMaterials();
+      if (state.dashboardTab === 'latihan') renderPractice();
+    }
+
+    function toggleSelectedMaterialBookmark() {
+      if (state.selectedMaterialId) toggleBookmark('m:' + state.selectedMaterialId);
+    }
+
     function toggleMaterialComplete(id) {
       if (!id) return;
       if (state.completedMaterials.has(id)) {
@@ -203689,7 +203728,7 @@
     function setPracticeFilter(cat) {
       state.practiceFilter = cat;
       state.practiceSession = []; // new filter = new session
-      ['ALL', 'TWK', 'TIU', 'TKP'].forEach(c => {
+      ['ALL', 'TWK', 'TIU', 'TKP', 'MARK'].forEach(c => {
         const btn = document.getElementById(`pcat-${c}`);
         btn.className = c === cat
           ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition'
@@ -203726,7 +203765,22 @@
     function drawPracticeSession() {
       const pool = state.practiceFilter === 'ALL'
         ? PRACTICE_QUESTIONS
-        : PRACTICE_QUESTIONS.filter(q => q.category === state.practiceFilter);
+        : state.practiceFilter === 'MARK'
+          ? PRACTICE_QUESTIONS.filter(q => state.bookmarks.has('q:' + q.id))
+          : PRACTICE_QUESTIONS.filter(q => q.category === state.practiceFilter);
+      if (pool.length <= 20) {
+        // Small pool (e.g. bookmarks): reshuffle the whole pool each session
+        // instead of the no-repeat rotation, which would empty it.
+        const shuffled = pool.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        state.practiceSession = shuffled.map(q => q.id);
+        state.practiceSession.forEach(id => state.practiceSeen.add(id));
+        saveProgress();
+        return;
+      }
       let unseen = pool.filter(q => !state.practiceSeen.has(q.id));
       if (unseen.length < 20) {
         // Rotation exhausted: keep only the previous session as seen so the
@@ -203754,18 +203808,27 @@
       if (!state.practiceSession || state.practiceSession.length === 0) drawPracticeSession();
       const byId = new Map(PRACTICE_QUESTIONS.map(q => [q.id, q]));
       const list = state.practiceSession.map(id => byId.get(id)).filter(Boolean);
-      ['ALL', 'TWK', 'TIU', 'TKP'].forEach(c => {
+      ['ALL', 'TWK', 'TIU', 'TKP', 'MARK'].forEach(c => {
         const btn = document.getElementById(`pcat-${c}`);
         if (!btn) return;
         const n = c === 'ALL' ? PRACTICE_QUESTIONS.length
+          : c === 'MARK' ? PRACTICE_QUESTIONS.filter(q => state.bookmarks.has('q:' + q.id)).length
           : PRACTICE_QUESTIONS.filter(q => q.category === c).length;
-        btn.textContent = `${c === 'ALL' ? 'Semua' : c} (${n.toLocaleString('id-ID')})`;
+        btn.textContent = `${c === 'ALL' ? 'Semua' : c === 'MARK' ? 'Bookmark' : c} (${n.toLocaleString('id-ID')})`;
       });
 
       const container = document.getElementById('practice-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+          <p class="font-bold text-navy-900">Belum ada soal di sini.</p>
+          <p class="text-sm text-slate-500 mt-1">${state.practiceFilter === 'MARK' ? 'Ketuk tombol Bookmark pada soal latihan untuk menyimpannya di sini.' : 'Coba filter atau sesi lain.'}</p>
+        </div>`;
+        return;
+      }
       container.innerHTML = list.map((q, idx) => {
         const ansState = state.practiceAnswers[q.id] || { selected: null, checked: false };
         const isTKP = q.category === 'TKP';
+        const isMarked = state.bookmarks.has('q:' + q.id);
 
         let feedbackHtml = '';
         if (ansState.checked) {
@@ -203813,7 +203876,7 @@
                 <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-navy-900 text-white">${q.category}</span>
                 <span class="text-xs font-semibold text-slate-500">${q.subtopic}</span>
               </div>
-              <span class="text-xs text-slate-400 font-medium">Soal #${idx + 1}</span>
+              <span class="flex items-center gap-2"><span class="text-xs text-slate-400 font-medium">Soal #${idx + 1}</span><button onclick="toggleBookmark('q:${q.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${isMarked ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-500 hover:border-amber-300'}">${isMarked ? '\u2605 Bookmark' : '\u2606 Bookmark'}</button></span>
             </div>
 
             <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed mb-5">${q.question}</p>
@@ -203874,11 +203937,60 @@
       }
     }
 
+    function renderTryoutHistory() {
+      const container = document.getElementById('tryout-history');
+      if (!container) return;
+      const hist = (state.tryoutHistory || []).slice();
+      if (!hist.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+            <h2 class="font-extrabold text-navy-900">Riwayat Simulasi</h2>
+            <p class="text-sm text-slate-500 mt-1">Belum ada riwayat simulasi. Selesaikan satu tryout untuk melihat tren skormu di sini.</p>
+          </div>`;
+        return;
+      }
+      const best = Math.max(...hist.map(h => h.total));
+      const passed = hist.filter(h => h.passedAll).length;
+      const last = hist[hist.length - 1];
+      const prev = hist[hist.length - 2];
+      const delta = prev ? last.total - prev.total : null;
+      const fmtDate = (iso) => {
+        const d = new Date(iso);
+        if (isNaN(d)) return String(iso).slice(0, 10);
+        return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      };
+      const sub = (h, val, pg) => `<span class="${val >= pg ? 'text-emerald-700' : 'text-rose-600'}">${val}</span>`;
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+          <div>
+            <h2 class="font-extrabold text-navy-900 text-lg">Riwayat Simulasi</h2>
+            <p class="text-sm text-slate-500 mt-1">${hist.length} percobaan &bull; Skor terbaik <strong class="text-navy-900">${best}/550</strong> &bull; Lulus passing grade <strong class="text-navy-900">${passed} dari ${hist.length}</strong>${delta === null ? '' : ` &bull; Terakhir ${delta > 0 ? '+' + delta : delta} poin dari percobaan sebelumnya`}</p>
+          </div>
+          <div>
+            <div class="flex items-end gap-1.5 h-24" aria-hidden="true">
+              ${hist.map(h => `<div title="${fmtDate(h.at)}: ${h.total}/550" class="flex-1 rounded-t-md ${h.passedAll ? 'bg-emerald-500' : 'bg-navy-900'}" style="height:${Math.max(6, Math.round(h.total / 550 * 100))}%"></div>`).join('')}
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1.5"><span>${fmtDate(hist[0].at)}</span><span>Tren skor total / 550 (hijau = lulus PG)</span><span>${fmtDate(last.at)}</span></div>
+          </div>
+          <div class="space-y-2">
+            ${hist.slice().reverse().map(h => `
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 px-4 py-3">
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-navy-900">${h.total}<span class="font-normal text-slate-400">/550</span></p>
+                  <p class="text-xs text-slate-500">TWK ${sub(h, h.twk, 65)} &bull; TIU ${sub(h, h.tiu, 80)} &bull; TKP ${sub(h, h.tkp, 166)} &nbsp;&middot;&nbsp; ${fmtDate(h.at)}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${h.passedAll ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${h.passedAll ? '\u2713 LULUS PG' : 'BELUM LULUS'}</span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
     function renderTryoutView() {
       const st = state.tryout.status;
       document.getElementById('tryout-intro').classList.toggle('hidden', st !== 'intro');
       document.getElementById('tryout-running').classList.toggle('hidden', st !== 'running');
       document.getElementById('tryout-result').classList.toggle('hidden', st !== 'result');
+      if (st === 'intro') renderTryoutHistory();
     }
 
 
