@@ -1416,10 +1416,11 @@
       const btn = document.getElementById('google-signin-btn');
       if (btn) btn.disabled = true;
       try {
-        await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        // Redirect (bukan popup): popup sering diblokir atau diam di browser HP.
+        // Setelah kembali dari Google, onAuthStateChanged mengantar ke dashboard.
+        await fbAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
       } catch (err) {
         showToast(firebaseErrorMessage(err), 'warning');
-      } finally {
         if (btn) btn.disabled = false;
       }
     }
@@ -1443,6 +1444,14 @@
           state.progressLoaded = false;
           if (state.currentView === 'dashboard') switchView('landing');
         }
+      });
+    }
+
+    // Hasil login redirect (Google): tampilkan errornya kalau ada, misal
+    // pengguna menutup tab Google di tengah jalan.
+    if (fbAuth) {
+      fbAuth.getRedirectResult().catch((err) => {
+        if (err && err.code) showToast(firebaseErrorMessage(err), 'warning');
       });
     }
 
