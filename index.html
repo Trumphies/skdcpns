@@ -1428,17 +1428,26 @@
     if (fbAuth) {
       fbAuth.onAuthStateChanged(async (fbUser) => {
         if (fbUser) {
-          setUserFromFirebase(fbUser);
-          state.progressLoaded = false;
-          await saveUserProfile();
-          await loadProgress();
-          refreshProfileUI();
-          if (state.currentView !== 'dashboard') {
-            enterDashboard('beranda');
-            showToast(`Selamat datang, ${state.user.name}!`);
-          } else {
-            updateDashboardStats();
+          try {
+            setUserFromFirebase(fbUser);
+            state.progressLoaded = false;
+            refreshProfileUI();
+            // Masuk dashboard DULU — jangan tunggu Firestore. Kalau Firestore
+            // lambat/mati, login tetap masuk dashboard; sinkronisasi jalan di
+            // belakang dan gagalnya tidak boleh menahan pengguna di landing.
+            if (state.currentView !== 'dashboard') {
+              enterDashboard('beranda');
+              showToast(`Selamat datang, ${state.user.name}!`);
+            } else {
+              updateDashboardStats();
+            }
+          } catch (navErr) {
+            console.warn('[SKDCPNS] Gagal masuk dashboard:', navErr);
+            try { switchView('dashboard'); } catch (e) { /* biarkan landing */ }
           }
+          // Sinkronisasi Firestore di belakang, tanpa await.
+          saveUserProfile();
+          loadProgress();
         } else {
           state.user = null;
           state.progressLoaded = false;
