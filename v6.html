@@ -62,6 +62,13 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* v11 materi reader: collapsible sections (POC v2) */
+    .msec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+    .msec-head h4 { flex: 1; }
+    .msec-chev { color: #94a3b8; font-size: 14px; line-height: 1.6; transition: transform .15s; }
+    .msec.closed .msec-body { display: none; }
+    .msec.closed .msec-chev { transform: rotate(-90deg); }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
@@ -561,36 +568,48 @@
 
       <!-- TAB 2: MATERI SKD CPNS -->
       <section id="tab-materi" class="hidden p-5 sm:p-8 max-w-6xl mx-auto space-y-6 fade-in">
-        <div id="materi-category-view" class="space-y-6">
-          <nav class="text-xs font-semibold text-slate-500">Materi SKD <span class="mx-1">/</span> <span id="materi-breadcrumb-cat" class="text-navy-900">TWK</span></nav>
+        <div id="materi-category-view" class="space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <nav class="text-xs font-semibold text-slate-500">Materi SKD <span class="mx-1">/</span> <span id="materi-breadcrumb-cat" class="text-navy-900">TWK</span></nav>
+              <h1 class="text-xl font-extrabold text-navy-900 mt-1">Materi SKD</h1>
+              <p id="materi-hero-desc" class="text-sm text-slate-500 mt-1 leading-relaxed"></p>
+            </div>
+            <svg class="shrink-0" width="44" height="44" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#E2E8F0" stroke-width="4"/><circle id="materi-ring-arc" cx="18" cy="18" r="15.5" fill="none" stroke="#EA580C" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4" transform="rotate(-90 18 18)"/><text id="materi-ring-pct" x="18" y="22" text-anchor="middle" style="font-size:10px;font-weight:800;fill:#0B192C">0%</text></svg>
+          </div>
 
-          <div class="bg-navy-900 text-white rounded-3xl p-6 sm:p-8">
-            <span id="materi-hero-badge" class="inline-block px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold uppercase tracking-wider"></span>
-            <h1 id="materi-hero-title" class="text-2xl sm:text-3xl font-extrabold mt-2"></h1>
-            <p id="materi-hero-desc" class="text-sm text-blue-100 mt-2 max-w-xl leading-relaxed"></p>
-            <div class="mt-5">
-              <div class="flex items-center justify-between text-xs font-semibold mb-1.5"><span id="materi-progress-label"></span><span id="materi-progress-pct"></span></div>
-              <div class="h-2.5 rounded-full bg-white/15 overflow-hidden"><div id="materi-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all" style="width:0%"></div></div>
+          <button id="materi-resume-btn" class="w-full text-left bg-navy-900 text-white rounded-2xl px-4 py-3 flex items-center gap-3">
+            <span class="flex-1 min-w-0">
+              <span id="materi-resume-label" class="block text-[11px] font-bold uppercase tracking-wider text-orange-300">Lanjutkan belajar</span>
+              <span id="materi-resume-title" class="block text-sm font-bold leading-snug truncate"></span>
+            </span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+
+          <div class="sticky top-14 z-20 bg-slate-50 pt-2 pb-3 space-y-3">
+            <div class="flex gap-2">
+              <button onclick="setMaterialCategory('TWK')" id="mcat-TWK" class="flex-1 px-3 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white transition">TWK</button>
+              <button onclick="setMaterialCategory('TIU')" id="mcat-TIU" class="flex-1 px-3 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-600 transition">TIU</button>
+              <button onclick="setMaterialCategory('TKP')" id="mcat-TKP" class="flex-1 px-3 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-600 transition">TKP</button>
+            </div>
+            <label class="block">
+              <input id="materi-search" type="search" placeholder="Cari modul, mis. Pancasila, UUD, HAM&hellip;" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none focus:border-blue-500" oninput="state.materialSearch = this.value; renderMaterials();">
+            </label>
+            <div id="materi-filters" class="flex flex-wrap gap-2"></div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="materi-progress-bar" class="h-full bg-orange-600 rounded-full transition-all" style="width:0%"></div></div>
+              <span id="materi-progress-label" class="text-xs font-semibold text-slate-500 whitespace-nowrap"></span>
             </div>
           </div>
+          <p id="materi-search-empty" class="hidden text-sm text-slate-500">Tidak ada modul yang cocok dengan pencarian atau filter itu.</p>
 
-          <div class="flex flex-wrap gap-2">
-            <button onclick="setMaterialCategory('TWK')" id="mcat-TWK" class="px-4 py-2 rounded-lg text-sm font-bold bg-navy-900 text-white transition">TWK (21)</button>
-            <button onclick="setMaterialCategory('TIU')" id="mcat-TIU" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition">TIU (21)</button>
-            <button onclick="setMaterialCategory('TKP')" id="mcat-TKP" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition">TKP (19)</button>
-          </div>
-
-          <label class="block">
-            <input id="materi-search" type="search" placeholder="Cari modul, mis. Pancasila, UUD, HAM…" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm outline-none focus:border-blue-500" oninput="state.materialSearch = this.value; renderMaterials();">
-          </label>
-          <p id="materi-search-empty" class="hidden text-sm text-slate-500">Tidak ada modul yang cocok dengan pencarian itu.</p>
-
-          <div id="materi-list" class="grid md:grid-cols-3 gap-5">
+          <div id="materi-list" class="space-y-2">
             <!-- Populated by JS -->
           </div>
         </div>
 
         <div id="materi-reader-view" class="hidden space-y-4">
+          <div id="materi-scrollprog" class="hidden fixed top-0 left-0 h-[3px] bg-orange-600 z-50" style="width:0%"></div>
           <button onclick="goMaterialList()" class="text-sm font-bold text-blue-600">&larr; Semua Materi <span id="materi-reader-back-cat">TWK</span></button>
           <div id="materi-reader" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
             <!-- Populated by JS -->
@@ -599,7 +618,9 @@
             <button id="materi-prev-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-700 transition"></button>
             <button id="materi-next-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white transition"></button>
           </div>
+          <button onclick="toggleMaterialComplete(state.selectedMaterialId)" id="materi-reader-done-btn" class="w-full px-4 py-3 rounded-xl text-sm font-bold bg-navy-900 text-white transition">Tandai Selesai</button>
         </div>
+
       </section>
 
       <!-- TAB 3: LATIHAN SOAL & PEMBAHASAN -->
@@ -202970,6 +202991,8 @@
       completedMaterials: new Set(),
       activeMaterialCategory: 'TWK',
       materialSearch: '',
+      materialFilter: 'all',
+      materialExpandedId: null,
       selectedMaterialId: null,
       practiceFilter: 'ALL',
       practiceAnswers: {}, // { qId: { selected: 'A', checked: false } }
@@ -203415,23 +203438,67 @@
     // =========================================================================
     // 6. MATERI SKD MODULE
     // =========================================================================
+    const MAT_CAT_ACTIVE = 'flex-1 px-3 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white transition';
+    const MAT_CAT_INACTIVE = 'flex-1 px-3 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-600 transition';
+
     function setMaterialCategory(cat) {
       state.activeMaterialCategory = cat;
       state.selectedMaterialId = null;
       state.materialSearch = '';
+      state.materialFilter = 'all';
+      state.materialExpandedId = null;
       const searchEl = document.getElementById('materi-search');
       if (searchEl) searchEl.value = '';
       ['TWK', 'TIU', 'TKP'].forEach(c => {
         const btn = document.getElementById(`mcat-${c}`);
-        btn.className = c === cat
-          ? 'px-4 py-2 rounded-lg text-sm font-bold bg-navy-900 text-white transition'
-          : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+        btn.className = c === cat ? MAT_CAT_ACTIVE : MAT_CAT_INACTIVE;
       });
       renderMaterials();
       if (state.currentView === 'dashboard' && state.dashboardTab === 'materi') {
         location.hash = '#materi/' + cat;
       }
     }
+
+    function setMaterialFilter(f) {
+      state.materialFilter = f;
+      renderMaterials();
+    }
+
+    function toggleMaterialExpand(id) {
+      state.materialExpandedId = state.materialExpandedId === id ? null : id;
+      renderMaterials();
+    }
+
+    function splitMaterialSections(html) {
+      const parts = html.split(/(?=<h4)/);
+      return parts.map(part => {
+        const m = part.match(/^<h4[^>]*>([\s\S]*?)<\/h4>/);
+        if (!m) return { title: null, headingHtml: '', body: part };
+        return { title: m[1].replace(/<[^>]+>/g, '').trim(), headingHtml: m[0], body: part.slice(m[0].length) };
+      });
+    }
+
+    function scrollMaterialSection(i) {
+      const el = document.getElementById('msec-' + i);
+      if (!el) return;
+      el.classList.remove('closed');
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleMaterialSection(btn) {
+      btn.closest('.msec').classList.toggle('closed');
+    }
+
+    function updateMaterialScrollProg() {
+      const bar = document.getElementById('materi-scrollprog');
+      if (!bar) return;
+      if (!state.selectedMaterialId) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      const h = document.documentElement;
+      const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+      bar.style.width = Math.round(p * 100) + '%';
+    }
+    window.addEventListener('scroll', updateMaterialScrollProg, { passive: true });
 
     function renderMaterials() {
       const cat = state.activeMaterialCategory;
@@ -203442,14 +203509,36 @@
       const reader = document.getElementById('materi-reader');
 
       document.getElementById('materi-breadcrumb-cat').textContent = cat;
-      document.getElementById('materi-hero-badge').textContent = info.badge;
-      document.getElementById('materi-hero-title').textContent = 'Materi ' + cat;
       document.getElementById('materi-hero-desc').textContent = info.desc;
+
+      const totalDone = MATERIALS_DATA.filter(m => state.completedMaterials.has(m.id)).length;
+      const totalPct = MATERIALS_DATA.length ? Math.round((totalDone / MATERIALS_DATA.length) * 100) : 0;
+      document.getElementById('materi-ring-arc').style.strokeDashoffset = (97.4 * (1 - totalPct / 100)).toFixed(1);
+      document.getElementById('materi-ring-pct').textContent = totalPct + '%';
+
+      const nextUndone = MATERIALS_DATA.find(m => !state.completedMaterials.has(m.id));
+      const resumeBtn = document.getElementById('materi-resume-btn');
+      document.getElementById('materi-resume-label').textContent = nextUndone ? 'Lanjutkan belajar' : 'Semua modul selesai';
+      document.getElementById('materi-resume-title').textContent = nextUndone ? nextUndone.category + ' \u2014 ' + nextUndone.title : 'Semua ' + MATERIALS_DATA.length + ' modul sudah selesai dibaca.';
+      resumeBtn.onclick = nextUndone ? () => openMaterial(nextUndone.id) : () => goMaterialList();
+
+      ['TWK', 'TIU', 'TKP'].forEach(c => {
+        const btn = document.getElementById(`mcat-${c}`);
+        const cList = MATERIALS_DATA.filter(m => m.category === c);
+        const cDone = cList.filter(m => state.completedMaterials.has(m.id)).length;
+        btn.className = c === cat ? MAT_CAT_ACTIVE : MAT_CAT_INACTIVE;
+        btn.innerHTML = c + ' <span class="text-[11px] font-semibold opacity-70">' + cDone + '/' + cList.length + '</span>';
+      });
+
+      const filterDefs = [['all', 'Semua'], ['todo', 'Belum dibaca'], ['done', 'Selesai']];
+      document.getElementById('materi-filters').innerHTML = filterDefs.map(([f, label]) =>
+        `<button onclick="setMaterialFilter('${f}')" class="px-3 py-1.5 rounded-full text-xs transition ${state.materialFilter === f ? 'font-bold bg-navy-900 text-white' : 'font-semibold bg-white border border-slate-200 text-slate-600'}">${label}</button>`
+      ).join('');
+
       const catList = MATERIALS_DATA.filter(m => m.category === cat);
       const catDone = catList.filter(m => state.completedMaterials.has(m.id)).length;
       const pct = catList.length ? Math.round((catDone / catList.length) * 100) : 0;
-      document.getElementById('materi-progress-label').textContent = catDone + ' dari ' + catList.length + ' modul selesai';
-      document.getElementById('materi-progress-pct').textContent = pct + '%';
+      document.getElementById('materi-progress-label').textContent = catDone + ' dari ' + catList.length + ' modul ' + cat + ' selesai';
       document.getElementById('materi-progress-bar').style.width = pct + '%';
 
       if (state.selectedMaterialId) {
@@ -203460,6 +203549,15 @@
           readerView.classList.remove('hidden');
           document.getElementById('materi-reader-back-cat').textContent = cat;
           const isDone = state.completedMaterials.has(mat.id);
+          const secs = splitMaterialSections(mat.content);
+          const toc = secs.map((sec, i) => sec.title
+            ? `<button onclick="scrollMaterialSection(${i})" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">${sec.title.replace(/</g, '&lt;')}</button>`
+            : '').join('');
+          let bodyHtml = '';
+          secs.forEach((sec, i) => {
+            if (!sec.title) { bodyHtml += sec.body; return; }
+            bodyHtml += `<div class="msec" id="msec-${i}"><button type="button" class="msec-head" onclick="toggleMaterialSection(this)">${sec.headingHtml}<span class="msec-chev">\u2304</span></button><div class="msec-body">${sec.body}</div></div>`;
+          });
           reader.innerHTML = `
           <div class="bg-navy-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -203470,10 +203568,14 @@
               ${isDone ? '\u2713 Sudah Selesai' : 'Tandai Selesai'}
             </button>
           </div>
-          <div class="p-6">
-            ${mat.content}
+          ${toc ? `<div class="px-6 pt-4"><div class="flex flex-wrap gap-1.5">${toc}</div></div>` : ''}
+          <div class="p-6 pt-3">
+            ${bodyHtml}
           </div>
         `;
+          const doneBtn = document.getElementById('materi-reader-done-btn');
+          doneBtn.textContent = isDone ? '\u2713 Sudah Selesai \u2014 Batalkan Tanda' : 'Tandai Selesai';
+          doneBtn.className = 'w-full px-4 py-3 rounded-xl text-sm font-bold transition ' + (isDone ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-navy-900 text-white');
           const idx = catList.findIndex(m => m.id === mat.id);
           const prev = catList[idx - 1];
           const next = catList[idx + 1];
@@ -203484,6 +203586,7 @@
           prevBtn.onclick = prev ? () => openMaterial(prev.id) : null;
           nextBtn.textContent = next ? next.title + ' \u2192' : 'Kembali ke Daftar ' + cat;
           nextBtn.onclick = next ? () => openMaterial(next.id) : () => goMaterialList();
+          updateMaterialScrollProg();
           window.scrollTo({ top: 0 });
           return;
         }
@@ -203491,26 +203594,35 @@
 
       readerView.classList.add('hidden');
       categoryView.classList.remove('hidden');
+      const bar = document.getElementById('materi-scrollprog');
+      if (bar) bar.classList.add('hidden');
       const q = (state.materialSearch || '').toLowerCase().trim();
-      const list = catList.filter(m => !q || (m.title + ' ' + m.summary).toLowerCase().includes(q));
+      const list = catList.filter(m => {
+        if (state.materialFilter === 'todo' && state.completedMaterials.has(m.id)) return false;
+        if (state.materialFilter === 'done' && !state.completedMaterials.has(m.id)) return false;
+        return !q || (m.title + ' ' + m.summary).toLowerCase().includes(q);
+      });
       document.getElementById('materi-search-empty').classList.toggle('hidden', list.length > 0);
       container.innerHTML = list.map(m => {
         const isDone = state.completedMaterials.has(m.id);
+        const expanded = state.materialExpandedId === m.id;
         return `
-          <div onclick="openMaterial('${m.id}')" class="cursor-pointer p-5 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 shadow-sm transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">${m.category}</span>
-                ${isDone
-                  ? '<span class="text-xs font-bold text-emerald-600">\u2713 Selesai</span>'
-                  : `<span class="text-[11px] text-slate-400">${m.duration}</span>`}
+          <div class="bg-white border ${isDone ? 'border-emerald-200' : 'border-slate-200'} rounded-xl overflow-hidden">
+            <div onclick="toggleMaterialExpand('${m.id}')" class="flex items-center gap-2 px-3 py-2.5 cursor-pointer">
+              <span class="text-xs font-extrabold ${isDone ? 'text-emerald-600' : 'text-slate-300'} w-5 text-center">${isDone ? '\u2713' : '\u2022'}</span>
+              <span class="flex-1 min-w-0 font-bold text-sm text-navy-900 leading-snug">${m.title}</span>
+              <span class="text-[11px] text-slate-400 whitespace-nowrap">${m.duration}</span>
+              <button onclick="event.stopPropagation(); toggleMaterialComplete('${m.id}')" aria-label="Tandai selesai" class="w-6 h-6 shrink-0 rounded-full border-2 ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white text-transparent'} text-xs font-bold flex items-center justify-center">\u2713</button>
+              <span class="text-slate-300 text-sm transition ${expanded ? 'rotate-90' : ''}">\u203A</span>
+            </div>
+            ${expanded ? `
+            <div class="border-t border-slate-100 px-3 py-3 pl-10">
+              <p class="text-xs text-slate-500 leading-relaxed">${m.summary}</p>
+              <div class="flex gap-2 mt-3">
+                <button onclick="openMaterial('${m.id}')" class="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-orange-600 text-white">Baca Modul \u2192</button>
+                <button onclick="toggleMaterialComplete('${m.id}')" class="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700">${isDone ? 'Batalkan Selesai' : 'Tandai Selesai'}</button>
               </div>
-              <h3 class="font-bold text-navy-900 text-base leading-snug">${m.title}</h3>
-              <p class="text-xs text-slate-500 mt-2 leading-relaxed">${m.summary}</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-blue-600">
-              Baca Modul \u2192
-            </div>
+            </div>` : ''}
           </div>
         `;
       }).join('');
@@ -203521,11 +203633,10 @@
       if (!mat) return;
       state.activeMaterialCategory = mat.category;
       state.selectedMaterialId = id;
+      state.materialExpandedId = null;
       ['TWK', 'TIU', 'TKP'].forEach(c => {
         const btn = document.getElementById(`mcat-${c}`);
-        if (btn) btn.className = c === mat.category
-          ? 'px-4 py-2 rounded-lg text-sm font-bold bg-navy-900 text-white transition'
-          : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+        if (btn) btn.className = c === mat.category ? MAT_CAT_ACTIVE : MAT_CAT_INACTIVE;
       });
       renderMaterials();
       if (state.currentView === 'dashboard' && state.dashboardTab === 'materi') {
@@ -203559,6 +203670,7 @@
     window.addEventListener('hashchange', handleMaterialHash);
 
     function toggleMaterialComplete(id) {
+      if (!id) return;
       if (state.completedMaterials.has(id)) {
         state.completedMaterials.delete(id);
         showToast('Status materi dibatalkan.', 'info');
